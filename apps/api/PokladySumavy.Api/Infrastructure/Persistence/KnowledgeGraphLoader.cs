@@ -20,8 +20,9 @@ public static partial class KnowledgeGraphLoader
         await EnsureSemanticColumnsExistAsync(db, ct);
 
         var existingPlaces = await db.Places.AsNoTracking().ToListAsync(ct);
-        var existingSlugsCs = new HashSet<string>(existingPlaces.Select(p => p.SlugCs), StringComparer.OrdinalIgnoreCase);
-        var existingSlugsEn = new HashSet<string>(existingPlaces.Select(p => p.SlugEn), StringComparer.OrdinalIgnoreCase);
+        var existingSlugs = new HashSet<string>(
+            existingPlaces.SelectMany(p => new[] { p.SlugCs, p.SlugEn }),
+            StringComparer.OrdinalIgnoreCase);
         var existingQids = new HashSet<string>(
             existingPlaces.Where(p => !string.IsNullOrWhiteSpace(p.WikidataQid)).Select(p => p.WikidataQid!),
             StringComparer.OrdinalIgnoreCase);
@@ -34,13 +35,13 @@ public static partial class KnowledgeGraphLoader
         // 1. Curated flagship Šumava places
         foreach (var seed in SumavaSeedData.GetSeedPlaces())
         {
-            if (existingSlugsCs.Contains(seed.SlugCs))
+            if (existingSlugs.Contains(seed.SlugCs))
             {
                 continue;
             }
 
-            existingSlugsCs.Add(seed.SlugCs);
-            existingSlugsEn.Add(seed.SlugEn);
+            existingSlugs.Add(seed.SlugCs);
+            existingSlugs.Add(seed.SlugEn);
             if (!string.IsNullOrWhiteSpace(seed.WikidataQid))
             {
                 existingQids.Add(seed.WikidataQid);
@@ -63,8 +64,12 @@ public static partial class KnowledgeGraphLoader
                     continue;
                 }
 
-                var slugCs = MakeUniqueSlug(Slugify(row.NameCs), existingSlugsCs);
-                var slugEn = MakeUniqueSlug(Slugify(row.NameEn ?? row.NameCs), existingSlugsEn);
+                var baseCs = Slugify(row.NameCs);
+                var baseEn = Slugify(row.NameEn ?? row.NameCs);
+                var slugCs = MakeUniqueSlug(baseCs, existingSlugs);
+                var slugEn = string.Equals(baseCs, baseEn, StringComparison.OrdinalIgnoreCase)
+                    ? slugCs
+                    : MakeUniqueSlug(baseEn, existingSlugs);
                 existingQids.Add(row.WikidataQid);
 
                 var (imageUrl, imageSourceUrl) = BuildWikimediaImageUrls(row.ImageUrl);
@@ -129,8 +134,12 @@ public static partial class KnowledgeGraphLoader
                     continue;
                 }
 
-                var slugCs = MakeUniqueSlug(Slugify(row.NameCs), existingSlugsCs);
-                var slugEn = MakeUniqueSlug(Slugify(row.NameEn ?? row.NameCs), existingSlugsEn);
+                var baseCs = Slugify(row.NameCs);
+                var baseEn = Slugify(row.NameEn ?? row.NameCs);
+                var slugCs = MakeUniqueSlug(baseCs, existingSlugs);
+                var slugEn = string.Equals(baseCs, baseEn, StringComparison.OrdinalIgnoreCase)
+                    ? slugCs
+                    : MakeUniqueSlug(baseEn, existingSlugs);
                 existingOsmIds.Add(row.OsmId);
 
                 var kind = string.Equals(row.Kind, "Craft", StringComparison.OrdinalIgnoreCase)
