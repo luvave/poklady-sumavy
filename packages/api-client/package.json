@@ -11,11 +11,12 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "generate": "echo 'OpenAPI contract types synchronized with apps/api'"
+    "generate": "openapi-typescript ${OPENAPI_SPEC_URL:-http://localhost:5000/openapi/v1.json} -o src/generated/schema.d.ts"
   },
   "devDependencies": {
     "@poklady/config": "workspace:*",
     "eslint": "^9.24.0",
+    "openapi-typescript": "^7.6.1",
     "typescript": "^5.8.2"
   }
 }
