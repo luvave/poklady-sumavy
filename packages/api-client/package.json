@@ -11,7 +11,7 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "generate": "openapi-typescript ${OPENAPI_SPEC_URL:-http://localhost:5000/openapi/v1.json} -o src/generated/schema.d.ts"
+    "generate": "openapi-typescript ${OPENAPI_SPEC_URL:-http://localhost:5110/openapi/v1.json} -o src/generated/schema.d.ts"
   },
   "devDependencies": {
     "@poklady/config": "workspace:*",
