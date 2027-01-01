@@ -11,10 +11,15 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { createBrowserApiClient } from "@/lib/api";
 import { SemanticAtlasMap } from "@/lib/atlas-map";
+import {
+  ATLAS_CATEGORIES,
+  type AtlasCategoryId,
+  getCategoryMeta,
+  getCategorySingularLabel,
+  normalizeCategoryId,
+} from "@/lib/categories";
 import type { Locale } from "@/lib/i18n";
 import { MAP_ERAS, type MapEraId } from "@/lib/map-layers";
-
-type LayerFilter = "all" | "vanished-villages" | "heritage" | "nature" | "producers";
 
 interface AtlasExplorerProps {
   locale: Locale;
@@ -22,21 +27,8 @@ interface AtlasExplorerProps {
   stats: StatsResponse | null;
 }
 
-const CATEGORY_LABELS: Record<string, { cs: string; en: string; color: string }> = {
-  "vanished-villages": { cs: "Zaniklá obec", en: "Vanished village", color: "red" },
-  monuments: { cs: "Památka NPÚ", en: "Heritage monument", color: "spruce" },
-  castles: { cs: "Hrad / zřícenina", en: "Castle / ruin", color: "orange" },
-  peaks: { cs: "Vrchol", en: "Mountain peak", color: "teal" },
-  lakes: { cs: "Ledovcové jezero", en: "Glacial lake", color: "blue" },
-  viewpoints: { cs: "Rozhledna", en: "Lookout", color: "cyan" },
-  farms: { cs: "Lokální farma", en: "Local farm", color: "amber" },
-  breweries: { cs: "Minipivovar", en: "Microbrewery", color: "amber" },
-  bakeries: { cs: "Pekárna & jídlo", en: "Bakery & food", color: "amber" },
-  crafts: { cs: "Řemeslo & sklo", en: "Craft & glass", color: "violet" },
-};
-
-export function AtlasExplorer({ locale, initialGeoJson, stats }: AtlasExplorerProps) {
-  const [layerFilter, setLayerFilter] = useState<LayerFilter>("all");
+export function AtlasExplorer({ locale, initialGeoJson }: AtlasExplorerProps) {
+  const [activeCategory, setActiveCategory] = useState<AtlasCategoryId>("all");
   const [eraId, setEraId] = useState<MapEraId>("vector-now");
   const [searchQuery, setSearchQuery] = useState("");
   const [searchHits, setSearchHits] = useState<AtlasSearchHit[]>([]);
@@ -52,39 +44,42 @@ export function AtlasExplorer({ locale, initialGeoJson, stats }: AtlasExplorerPr
 
   const api = useMemo(() => createBrowserApiClient(), []);
 
-  // Client-side instant filtering of all 2,800+ entities (0ms network latency!)
+  // Exact counts computed directly from initialGeoJson so chip counts always match map counts 1:1
+  const categoryCounts = useMemo(() => {
+    const counts: Record<AtlasCategoryId, number> = {
+      all: initialGeoJson?.features.length ?? 0,
+      "vanished-villages": 0,
+      monuments: 0,
+      castles: 0,
+      peaks: 0,
+      lakes: 0,
+      viewpoints: 0,
+      farms: 0,
+      bakeries: 0,
+      crafts: 0,
+    };
+    if (!initialGeoJson) return counts;
+    for (const f of initialGeoJson.features) {
+      const id = normalizeCategoryId(f.properties.category, f.properties.kind);
+      counts[id] = (counts[id] ?? 0) + 1;
+    }
+    return counts;
+  }, [initialGeoJson]);
+
   const filteredGeoJson = useMemo<AtlasGeoJsonCollection | null>(() => {
     if (!initialGeoJson) return null;
-    if (layerFilter === "all") return initialGeoJson;
+    if (activeCategory === "all") return initialGeoJson;
 
-    const features = initialGeoJson.features.filter((f) => {
-      const cat = f.properties.category;
-      const kind = f.properties.kind;
-      if (layerFilter === "vanished-villages") {
-        return cat === "vanished-villages" || cat === "vanished_village";
-      }
-      if (layerFilter === "heritage") {
-        return cat === "monuments" || cat === "castles" || cat === "castle_ruin";
-      }
-      if (layerFilter === "nature") {
-        return (
-          cat === "peaks" ||
-          cat === "mountain_peak" ||
-          cat === "lakes" ||
-          cat === "glacial_lake" ||
-          cat === "viewpoints"
-        );
-      }
-      if (layerFilter === "producers") return kind === "farm" || kind === "craft";
-      return true;
-    });
+    const features = initialGeoJson.features.filter(
+      (f) => normalizeCategoryId(f.properties.category, f.properties.kind) === activeCategory,
+    );
 
     return {
       type: "FeatureCollection",
       totalCount: features.length,
       features,
     };
-  }, [initialGeoJson, layerFilter]);
+  }, [initialGeoJson, activeCategory]);
 
   useEffect(() => {
     const trimmed = searchQuery.trim();
@@ -105,42 +100,10 @@ export function AtlasExplorer({ locale, initialGeoJson, stats }: AtlasExplorerPr
     return () => clearTimeout(timer);
   }, [searchQuery, api]);
 
-  const filterPills: { id: LayerFilter; labelCs: string; labelEn: string; dot: string }[] = [
-    {
-      id: "all",
-      labelCs: `Vše (${(stats?.totalPlaces ?? initialGeoJson?.totalCount ?? 0).toLocaleString("cs-CZ")})`,
-      labelEn: `All (${(stats?.totalPlaces ?? initialGeoJson?.totalCount ?? 0).toLocaleString("en-US")})`,
-      dot: "#1e5233",
-    },
-    {
-      id: "vanished-villages",
-      labelCs: `Zaniklé obce (${stats?.vanishedVillagesCount ?? 492})`,
-      labelEn: `Vanished villages (${stats?.vanishedVillagesCount ?? 492})`,
-      dot: "#b84a39",
-    },
-    {
-      id: "heritage",
-      labelCs: `Památky & hrady (${stats?.monumentsCount ?? 1780})`,
-      labelEn: `Monuments & castles (${stats?.monumentsCount ?? 1780})`,
-      dot: "#2e6c45",
-    },
-    {
-      id: "nature",
-      labelCs: "Vrcholy, jezera & rozhledny",
-      labelEn: "Peaks, lakes & lookouts",
-      dot: "#1b74a8",
-    },
-    {
-      id: "producers",
-      labelCs: `Lokální výrobci (${stats?.farmsAndCraftsCount ?? 460})`,
-      labelEn: `Local producers (${stats?.farmsAndCraftsCount ?? 460})`,
-      dot: "#d48a10",
-    },
-  ];
-
   const selectedSlug = selected ? (locale === "cs" ? selected.slugCs : selected.slugEn) : "";
   const selectedName = selected ? (locale === "cs" ? selected.nameCs : selected.nameEn) : "";
-  const selectedMeta = selected ? CATEGORY_LABELS[selected.category] : undefined;
+  const selectedMeta = selected ? getCategoryMeta(selected.category, selected.kind) : null;
+  const isSelectedProducer = selected?.kind === "farm" || selected?.kind === "craft";
 
   return (
     <div style={{ position: "relative", width: "100%", background: "#f4f7f5" }}>
@@ -157,65 +120,72 @@ export function AtlasExplorer({ locale, initialGeoJson, stats }: AtlasExplorerPr
             maxWidth: 1440,
             margin: "0 auto",
             display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 12,
+            flexDirection: "column",
+            gap: 10,
           }}
         >
-          {/* Czech + German Historical Search */}
-          <div style={{ position: "relative", flex: "1 1 280px", maxWidth: 420 }}>
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={
-                locale === "cs"
-                  ? "Hledej místo, německý název (Buchwald), obec nebo QID..."
-                  : "Search place, German name (Buchwald), municipality, or QID..."
-              }
-              aria-label={locale === "cs" ? "Hledat v sémantickém atlasu" : "Search semantic atlas"}
-              style={{
-                width: "100%",
-                padding: "9px 14px",
-                borderRadius: 10,
-                border: "1px solid #cbd7cf",
-                fontSize: 14,
-                background: "#f9fbfa",
-                color: "#15261c",
-                outline: "none",
-              }}
-            />
-
-            {searchQuery.trim().length >= 2 && (
-              <div
+          {/* Row 1: Search + Map Era Switcher */}
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 12,
+            }}
+          >
+            <div style={{ position: "relative", flex: "1 1 300px", maxWidth: 480 }}>
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={
+                  locale === "cs"
+                    ? "Hledej místo, historický německý název (Buchwald), obec nebo NPÚ..."
+                    : "Search place, historical German name (Buchwald), municipality, or NPÚ..."
+                }
+                aria-label={
+                  locale === "cs" ? "Hledat v sémantickém atlasu" : "Search semantic atlas"
+                }
                 style={{
-                  position: "absolute",
-                  top: "calc(100% + 6px)",
-                  left: 0,
-                  right: 0,
-                  background: "#ffffff",
-                  border: "1px solid #d5e0d8",
-                  borderRadius: 12,
-                  boxShadow: "0 16px 36px rgba(15, 36, 24, 0.14)",
-                  zIndex: 30,
-                  maxHeight: 340,
-                  overflowY: "auto",
+                  width: "100%",
+                  padding: "9px 14px",
+                  borderRadius: 10,
+                  border: "1px solid #cbd7cf",
+                  fontSize: 14,
+                  background: "#f9fbfa",
+                  color: "#15261c",
+                  outline: "none",
                 }}
-              >
-                {isSearching && (
-                  <div style={{ padding: 12, fontSize: 13, color: "#5c7063" }}>
-                    {locale === "cs" ? "Hledám v grafu..." : "Searching graph..."}
-                  </div>
-                )}
-                {!isSearching && searchHits.length === 0 && (
-                  <div style={{ padding: 12, fontSize: 13, color: "#5c7063" }}>
-                    {locale === "cs" ? "Nic nenalezeno." : "No entities matched."}
-                  </div>
-                )}
-                {searchHits.map((hit) => {
-                  const catInfo = CATEGORY_LABELS[hit.category];
-                  return (
+              />
+
+              {searchQuery.trim().length >= 2 && (
+                <div
+                  style={{
+                    position: "absolute",
+                    top: "calc(100% + 6px)",
+                    left: 0,
+                    right: 0,
+                    background: "#ffffff",
+                    border: "1px solid #d5e0d8",
+                    borderRadius: 12,
+                    boxShadow: "0 16px 36px rgba(15, 36, 24, 0.14)",
+                    zIndex: 30,
+                    maxHeight: 340,
+                    overflowY: "auto",
+                  }}
+                >
+                  {isSearching && (
+                    <div style={{ padding: 12, fontSize: 13, color: "#5c7063" }}>
+                      {locale === "cs" ? "Hledám v sémantickém grafu..." : "Searching graph..."}
+                    </div>
+                  )}
+                  {!isSearching && searchHits.length === 0 && (
+                    <div style={{ padding: 12, fontSize: 13, color: "#5c7063" }}>
+                      {locale === "cs" ? "Nic nenalezeno." : "No entities matched."}
+                    </div>
+                  )}
+                  {searchHits.map((hit) => (
                     <button
                       key={hit.slugCs}
                       type="button"
@@ -284,34 +254,63 @@ export function AtlasExplorer({ locale, initialGeoJson, stats }: AtlasExplorerPr
                           whiteSpace: "nowrap",
                         }}
                       >
-                        {catInfo ? (locale === "cs" ? catInfo.cs : catInfo.en) : hit.category}
+                        {getCategorySingularLabel(hit.category, locale, hit.kind)}
                       </span>
                     </button>
-                  );
-                })}
-              </div>
-            )}
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span style={{ fontSize: 12.5, fontWeight: 700, color: "#4a5f52" }}>
+                {locale === "cs" ? "Mapová vrstva:" : "Map layer:"}
+              </span>
+              <select
+                aria-label={locale === "cs" ? "Vybrat mapové období" : "Select map era"}
+                value={eraId}
+                onChange={(e) => setEraId(e.target.value as MapEraId)}
+                style={{
+                  padding: "7px 10px",
+                  borderRadius: 8,
+                  border: "1px solid #cbd7cf",
+                  background: "#ffffff",
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  color: "#15261c",
+                  cursor: "pointer",
+                }}
+              >
+                {MAP_ERAS.map((era) => (
+                  <option key={era.id} value={era.id}>
+                    {era.yearLabel} — {locale === "cs" ? era.nameCs : era.nameEn}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
-          {/* Semantic Layer Pills */}
+          {/* Row 2: Rich 10-pill Category Filter Strip with exact live counts */}
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
-            {filterPills.map((pill) => {
-              const active = layerFilter === pill.id;
+            {ATLAS_CATEGORIES.map((cat) => {
+              const count = categoryCounts[cat.id] ?? 0;
+              if (cat.id !== "all" && count === 0) return null;
+              const active = activeCategory === cat.id;
               return (
                 <button
-                  key={pill.id}
+                  key={cat.id}
                   type="button"
-                  onClick={() => setLayerFilter(pill.id)}
+                  onClick={() => setActiveCategory(cat.id)}
                   style={{
                     display: "inline-flex",
                     alignItems: "center",
                     gap: 6,
-                    padding: "6px 12px",
+                    padding: "5px 11px",
                     borderRadius: 999,
                     border: active ? "1px solid #1e5233" : "1px solid #d5e0d8",
                     background: active ? "#1e5233" : "#ffffff",
                     color: active ? "#ffffff" : "#22382b",
-                    fontSize: 12.5,
+                    fontSize: 12,
                     fontWeight: 600,
                     cursor: "pointer",
                   }}
@@ -321,41 +320,14 @@ export function AtlasExplorer({ locale, initialGeoJson, stats }: AtlasExplorerPr
                       width: 8,
                       height: 8,
                       borderRadius: "50%",
-                      background: active ? "#ffffff" : pill.dot,
+                      background: active ? "#ffffff" : cat.dot,
                     }}
                   />
-                  {locale === "cs" ? pill.labelCs : pill.labelEn}
+                  {locale === "cs" ? cat.labelCs : cat.labelEn} (
+                  {count.toLocaleString(locale === "cs" ? "cs-CZ" : "en-US")})
                 </button>
               );
             })}
-          </div>
-
-          {/* 8-Era Map Layer Selector */}
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ fontSize: 12, fontWeight: 700, color: "#4a5f52" }}>
-              {locale === "cs" ? "Mapa:" : "Era:"}
-            </span>
-            <select
-              aria-label={locale === "cs" ? "Vybrat mapové období" : "Select map era"}
-              value={eraId}
-              onChange={(e) => setEraId(e.target.value as MapEraId)}
-              style={{
-                padding: "7px 10px",
-                borderRadius: 8,
-                border: "1px solid #cbd7cf",
-                background: "#ffffff",
-                fontSize: 12.5,
-                fontWeight: 600,
-                color: "#15261c",
-                cursor: "pointer",
-              }}
-            >
-              {MAP_ERAS.map((era) => (
-                <option key={era.id} value={era.id}>
-                  {era.yearLabel} — {locale === "cs" ? era.nameCs : era.nameEn}
-                </option>
-              ))}
-            </select>
           </div>
         </div>
       </div>
@@ -368,10 +340,10 @@ export function AtlasExplorer({ locale, initialGeoJson, stats }: AtlasExplorerPr
           locale={locale}
           focusPoint={focusPoint}
           onSelectEntity={(entity) => setSelected(entity)}
-          height="calc(100vh - 140px)"
+          height="calc(100vh - 175px)"
         />
 
-        {/* Floating Quick Jump Bar for Iconic Time-Machine Places */}
+        {/* Floating Intro Card */}
         {!selected && (
           <div
             style={{
@@ -379,7 +351,7 @@ export function AtlasExplorer({ locale, initialGeoJson, stats }: AtlasExplorerPr
               top: 14,
               left: 14,
               zIndex: 5,
-              maxWidth: 360,
+              maxWidth: 365,
               background: "rgba(255, 255, 255, 0.94)",
               backdropFilter: "blur(10px)",
               border: "1px solid rgba(30, 82, 51, 0.14)",
@@ -393,29 +365,26 @@ export function AtlasExplorer({ locale, initialGeoJson, stats }: AtlasExplorerPr
             </AppText>
             <AppTitle order={2} fz={20} mb={6}>
               {locale === "cs"
-                ? `${(filteredGeoJson?.totalCount ?? 0).toLocaleString("cs-CZ")} reálných míst v grafu`
-                : `${(filteredGeoJson?.totalCount ?? 0).toLocaleString("en-US")} live entities in graph`}
+                ? `${(filteredGeoJson?.totalCount ?? 0).toLocaleString("cs-CZ")} propojených míst`
+                : `${(filteredGeoJson?.totalCount ?? 0).toLocaleString("en-US")} connected places`}
             </AppTitle>
             <AppText size="xs" c="dimmed" mb={10}>
               {locale === "cs"
-                ? "Klikni na libovolný bod na mapě pro detail se Strojem času (1836–2026), sémantickými vazbami z Wikidat a okolními lokálními výrobci."
-                : "Click any point to open its 1836–2026 Time Machine, Wikidata semantic graph, and nearby local producers."}
+                ? "Vyber libovolné místo na mapě pro kompletní encyklopedickou kartu, historii, související místa, lokální výrobce i Stroj času (1836–2026)."
+                : "Select any place on the map for its full encyclopedic dossier, history, semantic connections, local producers, and 1836–2026 Time Machine."}
             </AppText>
             <AppGroup gap={6}>
               <Link
                 href={`/${locale}/places/${locale === "cs" ? "cerne-jezero" : "black-lake"}`}
                 style={{ textDecoration: "none" }}
               >
-                <AppBadge color="spruce" variant="light" style={{ cursor: "pointer" }}>
-                  Černé jezero
+                <AppBadge color="blue" variant="light" style={{ cursor: "pointer" }}>
+                  {locale === "cs" ? "Černé jezero" : "Black Lake"}
                 </AppBadge>
               </Link>
-              <Link
-                href={`/${locale}/places/${locale === "cs" ? "bucina" : "bucina"}`}
-                style={{ textDecoration: "none" }}
-              >
+              <Link href={`/${locale}/places/bucina`} style={{ textDecoration: "none" }}>
                 <AppBadge color="red" variant="light" style={{ cursor: "pointer" }}>
-                  Bučina (1950s)
+                  {locale === "cs" ? "Bučina (zaniklá obec)" : "Bučina (vanished)"}
                 </AppBadge>
               </Link>
               <Link
@@ -423,22 +392,22 @@ export function AtlasExplorer({ locale, initialGeoJson, stats }: AtlasExplorerPr
                 style={{ textDecoration: "none" }}
               >
                 <AppBadge color="orange" variant="light" style={{ cursor: "pointer" }}>
-                  Hrad Kašperk
+                  {locale === "cs" ? "Hrad Kašperk" : "Kašperk Castle"}
                 </AppBadge>
               </Link>
             </AppGroup>
           </div>
         )}
 
-        {/* Selected Entity Slide-Over Preview Card */}
-        {selected && (
+        {/* Category-Tailored Slide-Over Preview Card */}
+        {selected && selectedMeta && (
           <div
             style={{
               position: "absolute",
               top: 16,
               right: 16,
               zIndex: 10,
-              width: "min(370px, calc(100vw - 32px))",
+              width: "min(380px, calc(100vw - 32px))",
             }}
           >
             <AppCard
@@ -452,16 +421,12 @@ export function AtlasExplorer({ locale, initialGeoJson, stats }: AtlasExplorerPr
             >
               <AppStack gap="xs">
                 <AppGroup justify="space-between" align="flex-start">
-                  <AppBadge color={selectedMeta?.color ?? "spruce"} variant="light">
-                    {selectedMeta
-                      ? locale === "cs"
-                        ? selectedMeta.cs
-                        : selectedMeta.en
-                      : selected.category}
+                  <AppBadge color={selectedMeta.color} variant="light">
+                    {locale === "cs" ? selectedMeta.singularCs : selectedMeta.singularEn}
                   </AppBadge>
                   <button
                     type="button"
-                    aria-label={locale === "cs" ? "Zavřít kartu" : "Close preview"}
+                    aria-label={locale === "cs" ? "Zavřít náhled" : "Close preview"}
                     onClick={() => setSelected(null)}
                     style={{
                       border: "none",
@@ -482,9 +447,16 @@ export function AtlasExplorer({ locale, initialGeoJson, stats }: AtlasExplorerPr
 
                 {selected.nameDe && selected.nameDe !== selectedName && (
                   <AppText size="sm" c="dimmed" fs="italic">
-                    {locale === "cs" ? "Historický název:" : "Historical name:"} {selected.nameDe}
+                    {locale === "cs" ? "Historický německý název:" : "Historical German name:"}{" "}
+                    {selected.nameDe}
                   </AppText>
                 )}
+
+                <AppText size="xs" c="dimmed">
+                  {locale === "cs"
+                    ? selectedMeta.detailHighlightDescCs
+                    : selectedMeta.detailHighlightDescEn}
+                </AppText>
 
                 <AppGroup gap={6}>
                   {selected.municipality && (
@@ -494,12 +466,16 @@ export function AtlasExplorer({ locale, initialGeoJson, stats }: AtlasExplorerPr
                   )}
                   {selected.year && (
                     <AppBadge variant="outline" color="red" size="sm">
-                      {selected.year}
+                      {selectedMeta.id === "vanished-villages"
+                        ? locale === "cs"
+                          ? `Zánik ${selected.year}`
+                          : `Dissolved ${selected.year}`
+                        : selected.year}
                     </AppBadge>
                   )}
                   {selected.elevationM && (
-                    <AppBadge variant="outline" color="spruce" size="sm">
-                      {selected.elevationM} m n. m.
+                    <AppBadge variant="outline" color="teal" size="sm">
+                      {selected.elevationM} {locale === "cs" ? "m n. m." : "m a.s.l."}
                     </AppBadge>
                   )}
                   {selected.hasWikidata && (
@@ -514,18 +490,22 @@ export function AtlasExplorer({ locale, initialGeoJson, stats }: AtlasExplorerPr
                   )}
                 </AppGroup>
 
-                <AppText size="xs" c="dimmed" mt={4}>
-                  {selected.latitude.toFixed(5)}° N, {selected.longitude.toFixed(5)}° E
+                <AppText size="xs" c="dimmed" mt={2}>
+                  GPS: {selected.latitude.toFixed(5)}° N, {selected.longitude.toFixed(5)}° E
                 </AppText>
 
                 <Link
                   href={`/${locale}/places/${selectedSlug}`}
                   style={{ textDecoration: "none", marginTop: 6 }}
                 >
-                  <AppButton fullWidth color="spruce">
-                    {locale === "cs"
-                      ? "Otevřít Stroj času & sémantický graf →"
-                      : "Open Time Machine & Semantic Graph →"}
+                  <AppButton fullWidth color={isSelectedProducer ? "amber" : "spruce"}>
+                    {isSelectedProducer
+                      ? locale === "cs"
+                        ? "Otevřít profil výrobce & mapu →"
+                        : "Open producer profile & map →"
+                      : locale === "cs"
+                        ? "Otevřít detail, historii & Stroj času →"
+                        : "Open dossier, history & Time Machine →"}
                   </AppButton>
                 </Link>
               </AppStack>

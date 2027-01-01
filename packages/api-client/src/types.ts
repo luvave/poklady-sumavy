@@ -17,6 +17,8 @@ export type PlaceKind = "attraction" | "farm" | "craft";
 
 export interface SemanticRelationDto {
   relationType: string;
+  relationReasonCs: string;
+  relationReasonEn: string;
   slugCs: string;
   slugEn: string;
   nameCs: string;
@@ -26,6 +28,14 @@ export interface SemanticRelationDto {
   kind: PlaceKind;
   year: number | null;
   distanceKm: number | null;
+}
+
+export interface SemanticFactDto {
+  labelCs: string;
+  labelEn: string;
+  valueCs: string;
+  valueEn: string;
+  sourceUrl: string | null;
 }
 
 export interface PlaceSummaryDto {
@@ -70,6 +80,7 @@ export interface PlaceDetailDto extends PlaceSummaryDto {
   phone: string | null;
   nearbyProducers: PlaceSummaryDto[];
   semanticRelations: SemanticRelationDto[];
+  semanticFacts: SemanticFactDto[];
   weather: WeatherForecastDto | null;
 }
 

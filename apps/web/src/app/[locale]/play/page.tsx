@@ -53,7 +53,11 @@ export default async function PlayPage({ params }: { params: Promise<{ locale: s
         ) : (
           <EmptyState
             title={t.game.title}
-            description="Daily challenge API is currently unavailable."
+            description={
+              locale === "cs"
+                ? "Denní výzva je momentálně nedostupná."
+                : "Daily challenge API is currently unavailable."
+            }
           />
         )}
       </AppStack>

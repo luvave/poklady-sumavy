@@ -12,6 +12,8 @@ public sealed record MediaAttributionDto(
 
 public sealed record SemanticRelationDto(
     string RelationType,
+    string RelationReasonCs,
+    string RelationReasonEn,
     string SlugCs,
     string SlugEn,
     string NameCs,
@@ -21,6 +23,13 @@ public sealed record SemanticRelationDto(
     string Kind,
     int? Year,
     double? DistanceKm);
+
+public sealed record SemanticFactDto(
+    string LabelCs,
+    string LabelEn,
+    string ValueCs,
+    string ValueEn,
+    string? SourceUrl = null);
 
 public sealed record PlaceSummaryDto(
     Guid Id,
@@ -86,6 +95,7 @@ public sealed record PlaceDetailDto(
     MediaAttributionDto Media,
     IReadOnlyList<PlaceSummaryDto> NearbyProducers,
     IReadOnlyList<SemanticRelationDto> SemanticRelations,
+    IReadOnlyList<SemanticFactDto> SemanticFacts,
     WeatherForecastDto? Weather);
 
 public static class PlaceMapper
@@ -125,9 +135,11 @@ public static class PlaceMapper
         Place place,
         IReadOnlyList<PlaceSummaryDto> nearbyProducers,
         IReadOnlyList<SemanticRelationDto> semanticRelations,
+        IReadOnlyList<SemanticFactDto> semanticFacts,
         WeatherForecastDto? weather,
         string? historyCsOverride = null,
-        string? historyEnOverride = null) =>
+        string? historyEnOverride = null,
+        string? imageUrlOverride = null) =>
         new(
             Id: place.Id,
             SlugCs: place.SlugCs,
@@ -168,11 +180,12 @@ public static class PlaceMapper
             ProductsCs: place.ProductsCs,
             ProductsEn: place.ProductsEn,
             Media: new MediaAttributionDto(
-                place.ImageUrl,
+                !string.IsNullOrWhiteSpace(place.ImageUrl) ? place.ImageUrl : (imageUrlOverride ?? string.Empty),
                 place.ImageAuthor,
                 place.ImageLicense,
                 place.ImageSourceUrl),
             NearbyProducers: nearbyProducers,
             SemanticRelations: semanticRelations,
+            SemanticFacts: semanticFacts,
             Weather: weather);
 }
