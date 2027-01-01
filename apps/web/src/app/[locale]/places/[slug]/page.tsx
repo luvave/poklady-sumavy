@@ -72,8 +72,8 @@ export async function generateMetadata({
   const summary = pickLocalized(locale, place.summaryCs, place.summaryEn);
   return buildLocalizedMetadata({
     locale,
-    csPath: `/places/${place.slugCs}`,
-    enPath: `/places/${place.slugEn}`,
+    csPath: `/cs/places/${place.slugCs}`,
+    enPath: `/en/places/${place.slugEn}`,
     title: `${name} — ${locale === "cs" ? "Stroj času & Sémantický atlas" : "Time Machine & Semantic Atlas"} | Poklady Šumavy`,
     description: summary,
     imageUrl: place.media.imageUrl || undefined,

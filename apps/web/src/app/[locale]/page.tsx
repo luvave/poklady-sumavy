@@ -15,8 +15,8 @@ export async function generateMetadata({
   const locale: Locale = isValidLocale(raw) ? raw : "cs";
   return buildLocalizedMetadata({
     locale,
-    csPath: "",
-    enPath: "",
+    csPath: "/cs",
+    enPath: "/en",
     title:
       locale === "cs"
         ? "Poklady Šumavy — Živý sémantický atlas & Stroj času (1836–2026)"
