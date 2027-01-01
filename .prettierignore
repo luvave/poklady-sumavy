@@ -1,0 +1,8 @@
+node_modules/
+.next/
+.turbo/
+dist/
+bin/
+obj/
+pnpm-lock.yaml
+packages/api-client/src/generated/

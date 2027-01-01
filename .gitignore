@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js & Turborepo
+.next/
+out/
+.turbo/
+dist/
+build/
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+TestResults/
+coverage/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Vercel & IDE
+.vercel/
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
