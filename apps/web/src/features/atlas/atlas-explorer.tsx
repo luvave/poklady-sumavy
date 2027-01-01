@@ -60,10 +60,21 @@ export function AtlasExplorer({ locale, initialGeoJson, stats }: AtlasExplorerPr
     const features = initialGeoJson.features.filter((f) => {
       const cat = f.properties.category;
       const kind = f.properties.kind;
-      if (layerFilter === "vanished-villages") return cat === "vanished-villages";
-      if (layerFilter === "heritage") return cat === "monuments" || cat === "castles";
-      if (layerFilter === "nature")
-        return cat === "peaks" || cat === "lakes" || cat === "viewpoints";
+      if (layerFilter === "vanished-villages") {
+        return cat === "vanished-villages" || cat === "vanished_village";
+      }
+      if (layerFilter === "heritage") {
+        return cat === "monuments" || cat === "castles" || cat === "castle_ruin";
+      }
+      if (layerFilter === "nature") {
+        return (
+          cat === "peaks" ||
+          cat === "mountain_peak" ||
+          cat === "lakes" ||
+          cat === "glacial_lake" ||
+          cat === "viewpoints"
+        );
+      }
       if (layerFilter === "producers") return kind === "farm" || kind === "craft";
       return true;
     });

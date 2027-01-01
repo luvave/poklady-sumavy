@@ -36,8 +36,8 @@ public sealed class ListPlacesEndpoint : IEndpoint
 
             if (!string.IsNullOrWhiteSpace(category))
             {
-                var cat = category.Trim().ToLowerInvariant();
-                query = query.Where(p => p.Category == cat);
+                var aliases = ResolveCategoryAliases(category.Trim().ToLowerInvariant());
+                query = query.Where(p => aliases.Contains(p.Category));
             }
 
             if (hasImage == true)
@@ -108,4 +108,16 @@ public sealed class ListPlacesEndpoint : IEndpoint
         .WithTags("Places")
         .Produces<ListPlacesResponse>(StatusCodes.Status200OK);
     }
+
+    private static string[] ResolveCategoryAliases(string category) =>
+        category switch
+        {
+            "vanished_village" or "vanished-villages" => ["vanished_village", "vanished-villages"],
+            "castle_ruin" or "castles" => ["castle_ruin", "castles"],
+            "mountain_peak" or "peaks" => ["mountain_peak", "peaks"],
+            "glacial_lake" or "lakes" => ["glacial_lake", "lakes"],
+            "local_farm" or "farms" => ["local_farm", "farms", "bakeries", "breweries"],
+            "glassmaking" or "crafts" => ["glassmaking", "crafts"],
+            _ => [category],
+        };
 }
