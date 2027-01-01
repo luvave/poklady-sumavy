@@ -80,18 +80,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               {t.hero.subtitle}
             </AppText>
             <AppGroup mt="xs">
-              <AppButton component={Link} href={`/${locale}/explore`} size="md" color="amber">
-                {t.hero.ctaExplore}
-              </AppButton>
-              <AppButton
-                component={Link}
-                href={`/${locale}/play`}
-                size="md"
-                variant="white"
-                color="spruce"
-              >
-                {t.hero.ctaPlay}
-              </AppButton>
+              <Link href={`/${locale}/explore`} style={{ textDecoration: "none" }}>
+                <AppButton size="md" color="amber">
+                  {t.hero.ctaExplore}
+                </AppButton>
+              </Link>
+              <Link href={`/${locale}/play`} style={{ textDecoration: "none" }}>
+                <AppButton size="md" variant="white" color="spruce">
+                  {t.hero.ctaPlay}
+                </AppButton>
+              </Link>
             </AppGroup>
           </AppStack>
         </AppCard>
@@ -129,9 +127,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <section>
             <AppGroup justify="space-between" mb="md">
               <AppTitle order={2}>{t.home.featuredAttractions}</AppTitle>
-              <AppButton component={Link} href={`/${locale}/explore`} variant="subtle">
-                {t.home.viewAll} →
-              </AppButton>
+              <Link href={`/${locale}/explore`} style={{ textDecoration: "none" }}>
+                <AppButton variant="subtle">{t.home.viewAll} →</AppButton>
+              </Link>
             </AppGroup>
             <AppSimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
               {attractions.map((place) => (
@@ -145,9 +143,9 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <section>
             <AppGroup justify="space-between" mb="md">
               <AppTitle order={2}>{t.home.featuredFarms}</AppTitle>
-              <AppButton component={Link} href={`/${locale}/explore`} variant="subtle">
-                {t.home.viewAll} →
-              </AppButton>
+              <Link href={`/${locale}/explore`} style={{ textDecoration: "none" }}>
+                <AppButton variant="subtle">{t.home.viewAll} →</AppButton>
+              </Link>
             </AppGroup>
             <AppSimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
               {farms.map((place) => (
