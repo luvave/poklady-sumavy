@@ -63,7 +63,19 @@ export function ExploreClient({
         id: "name",
         header: t.explore.name,
         accessorFn: (row) => pickLocalized(locale, row.nameCs, row.nameEn),
-        cell: (info) => <AppText fw={600}>{String(info.getValue())}</AppText>,
+        cell: (info) => {
+          const row = info.row.original;
+          const slug = pickLocalized(locale, row.slugCs, row.slugEn);
+          return (
+            <Link
+              href={`/${locale}/places/${slug}`}
+              onClick={(e) => e.stopPropagation()}
+              style={{ fontWeight: 600, color: "#1e5233", textDecoration: "none" }}
+            >
+              {String(info.getValue())}
+            </Link>
+          );
+        },
       },
       {
         id: "kind",

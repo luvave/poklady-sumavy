@@ -36,6 +36,14 @@ export function PassportClient({ locale }: { locale: Locale }) {
     enabled: auth.isSignedIn,
   });
 
+  const removeFavMutation = useAppMutation({
+    mutationFn: (placeId: string) => api.removeFavorite(placeId),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["passport"] });
+      uiNotify.show({ message: t.detail.removeFavorite, color: "spruce" });
+    },
+  });
+
   const consentMutation = useAppMutation({
     mutationFn: () =>
       api.recordConsent({
@@ -85,6 +93,17 @@ export function PassportClient({ locale }: { locale: Locale }) {
     URL.revokeObjectURL(url);
   }
 
+  function handleConfirmDelete() {
+    const confirmed = window.confirm(
+      locale === "cs"
+        ? "Opravdu chcete trvale smazat všechna svá data (oblíbené, návštěvy, souhlasy)?"
+        : "Are you sure you want to permanently erase all your application data (favorites, visits, consents)?",
+    );
+    if (confirmed) {
+      deleteMutation.mutate();
+    }
+  }
+
   return (
     <AppStack gap="xl">
       <section>
@@ -117,9 +136,49 @@ export function PassportClient({ locale }: { locale: Locale }) {
         ) : (
           <AppSimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
             {data.favorites.map((place) => (
-              <PlaceCard key={place.id} place={place} locale={locale} />
+              <AppStack key={place.id} gap="xs">
+                <PlaceCard place={place} locale={locale} />
+                <AppButton
+                  size="xs"
+                  variant="subtle"
+                  color="red"
+                  loading={removeFavMutation.isPending}
+                  onClick={() => removeFavMutation.mutate(place.id)}
+                >
+                  {t.detail.removeFavorite}
+                </AppButton>
+              </AppStack>
             ))}
           </AppSimpleGrid>
+        )}
+      </section>
+
+      <section>
+        <AppTitle order={3} mb="sm">
+          {t.passport.checkInsTitle}
+        </AppTitle>
+        {data.checkIns.length === 0 ? (
+          <EmptyState title={t.passport.checkInsTitle} description={t.passport.emptyCheckIns} />
+        ) : (
+          <AppStack gap="xs">
+            {data.checkIns.map((ci) => (
+              <AppCard key={ci.id} padding="sm">
+                <AppGroup justify="space-between">
+                  <AppText fw={600} size="sm">
+                    {pickLocalized(locale, ci.placeNameCs, ci.placeNameEn)}
+                  </AppText>
+                  <AppText size="xs" c="dimmed">
+                    {ci.visitedOn}
+                  </AppText>
+                </AppGroup>
+                {ci.note ? (
+                  <AppText size="xs" c="dimmed" mt={4}>
+                    {ci.note}
+                  </AppText>
+                ) : null}
+              </AppCard>
+            ))}
+          </AppStack>
         )}
       </section>
 
@@ -151,7 +210,7 @@ export function PassportClient({ locale }: { locale: Locale }) {
                 color="red"
                 variant="light"
                 loading={deleteMutation.isPending}
-                onClick={() => deleteMutation.mutate()}
+                onClick={handleConfirmDelete}
               >
                 {t.passport.deleteAccount}
               </AppButton>

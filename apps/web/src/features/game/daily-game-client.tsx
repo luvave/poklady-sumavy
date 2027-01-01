@@ -27,6 +27,7 @@ export function DailyGameClient({ locale, game }: { locale: Locale; game: DailyG
   const [result, setResult] = useState<SubmitGuessResponse | null>(null);
   const [totalScore, setTotalScore] = useState(0);
   const [submitting, setSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
 
   const currentRound = game.rounds[roundIndex];
@@ -34,6 +35,7 @@ export function DailyGameClient({ locale, game }: { locale: Locale; game: DailyG
   async function handleSubmit() {
     if (!currentRound || !guessCoords) return;
     setSubmitting(true);
+    setErrorMessage(null);
     try {
       const api = createBrowserApiClient();
       const res = await api.submitDailyGuess({
@@ -43,6 +45,14 @@ export function DailyGameClient({ locale, game }: { locale: Locale; game: DailyG
       });
       setResult(res);
       setTotalScore((prev) => prev + res.score);
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : locale === "cs"
+            ? "Tip se nepodařilo odeslat. Zkuste kliknout do oblasti Šumavy."
+            : "Could not submit guess. Please place your pin within the Šumava region.",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -137,6 +147,12 @@ export function DailyGameClient({ locale, game }: { locale: Locale; game: DailyG
         markers={markers}
         onMapClick={result ? undefined : (coords) => setGuessCoords(coords)}
       />
+
+      {errorMessage ? (
+        <AppAlert color="red" title={locale === "cs" ? "Neplatný tip" : "Invalid guess"}>
+          {errorMessage}
+        </AppAlert>
+      ) : null}
 
       {!result ? (
         <AppGroup justify="space-between">

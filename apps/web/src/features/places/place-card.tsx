@@ -21,7 +21,7 @@ export function PlaceCard({ place, locale }: { place: PlaceSummaryDto; locale: L
                 height: 168,
                 borderRadius: 8,
                 overflow: "hidden",
-                marginBottom: 12,
+                marginBottom: 6,
                 background: "#e7eee9",
               }}
             >
@@ -32,6 +32,9 @@ export function PlaceCard({ place, locale }: { place: PlaceSummaryDto; locale: L
                 style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
               />
             </div>
+            <AppText size="xs" c="dimmed" mb={6} lineClamp={1}>
+              {place.media.author} ({place.media.license})
+            </AppText>
 
             <AppGroup justify="space-between" mb={6}>
               <AppBadge color={badgeColor} variant="light" size="sm">
