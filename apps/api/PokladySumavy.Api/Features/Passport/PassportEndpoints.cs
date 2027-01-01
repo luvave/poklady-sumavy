@@ -1,6 +1,5 @@
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
 using PokladySumavy.Api.Common;
 using PokladySumavy.Api.Domain;
 using PokladySumavy.Api.Features.Places;
@@ -61,15 +60,21 @@ public sealed class PassportEndpoints : IEndpoint
 {
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/v1/me").WithTags("Passport");
+        var group = app.MapGroup("/api/v1/me")
+            .WithTags("Passport")
+            .RequireAuthorization()
+            .AddEndpointFilter(async (context, next) =>
+            {
+                context.HttpContext.Response.Headers.CacheControl = "no-store";
+                return await next(context);
+            });
 
         group.MapGet("/passport", async (
             HttpContext httpContext,
-            IOptions<AuthOptions> authOptions,
             AppDbContext db,
             CancellationToken ct) =>
         {
-            var userId = httpContext.User.GetUserId(httpContext, authOptions.Value.AllowDevelopmentHeaderAuth);
+            var userId = httpContext.User.GetUserId();
             if (string.IsNullOrWhiteSpace(userId))
             {
                 return Results.Unauthorized();
@@ -140,11 +145,10 @@ public sealed class PassportEndpoints : IEndpoint
         group.MapPost("/favorites/{placeId:guid}", async (
             Guid placeId,
             HttpContext httpContext,
-            IOptions<AuthOptions> authOptions,
             AppDbContext db,
             CancellationToken ct) =>
         {
-            var userId = httpContext.User.GetUserId(httpContext, authOptions.Value.AllowDevelopmentHeaderAuth);
+            var userId = httpContext.User.GetUserId();
             if (string.IsNullOrWhiteSpace(userId))
             {
                 return Results.Unauthorized();
@@ -167,6 +171,7 @@ public sealed class PassportEndpoints : IEndpoint
             return Results.NoContent();
         })
         .WithName("AddFavorite")
+        .RequireRateLimiting("writes")
         .Produces(StatusCodes.Status204NoContent)
         .Produces(StatusCodes.Status401Unauthorized)
         .ProducesProblem(StatusCodes.Status404NotFound);
@@ -174,11 +179,10 @@ public sealed class PassportEndpoints : IEndpoint
         group.MapDelete("/favorites/{placeId:guid}", async (
             Guid placeId,
             HttpContext httpContext,
-            IOptions<AuthOptions> authOptions,
             AppDbContext db,
             CancellationToken ct) =>
         {
-            var userId = httpContext.User.GetUserId(httpContext, authOptions.Value.AllowDevelopmentHeaderAuth);
+            var userId = httpContext.User.GetUserId();
             if (string.IsNullOrWhiteSpace(userId))
             {
                 return Results.Unauthorized();
@@ -195,18 +199,52 @@ public sealed class PassportEndpoints : IEndpoint
             return Results.NoContent();
         })
         .WithName("RemoveFavorite")
+        .RequireRateLimiting("writes")
         .Produces(StatusCodes.Status204NoContent)
         .Produces(StatusCodes.Status401Unauthorized);
+
+        group.MapGet("/checkins/{id:guid}", async (
+            Guid id,
+            HttpContext httpContext,
+            AppDbContext db,
+            CancellationToken ct) =>
+        {
+            var userId = httpContext.User.GetUserId();
+            if (string.IsNullOrWhiteSpace(userId))
+            {
+                return Results.Unauthorized();
+            }
+
+            var checkIn = await db.UserCheckIns
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c => c.Id == id && c.UserId == userId, ct);
+            if (checkIn is null)
+            {
+                return Results.Problem(statusCode: StatusCodes.Status404NotFound, title: "Check-in Not Found");
+            }
+
+            var place = await db.Places.AsNoTracking().FirstOrDefaultAsync(p => p.Id == checkIn.PlaceId, ct);
+            return Results.Ok(new CheckInDto(
+                checkIn.Id,
+                checkIn.PlaceId,
+                place?.NameCs ?? string.Empty,
+                place?.NameEn ?? string.Empty,
+                checkIn.VisitedOn,
+                checkIn.Note));
+        })
+        .WithName("GetCheckInById")
+        .Produces<CheckInDto>(StatusCodes.Status200OK)
+        .Produces(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status404NotFound);
 
         group.MapPost("/checkins", async (
             CreateCheckInRequest request,
             IValidator<CreateCheckInRequest> validator,
             HttpContext httpContext,
-            IOptions<AuthOptions> authOptions,
             AppDbContext db,
             CancellationToken ct) =>
         {
-            var userId = httpContext.User.GetUserId(httpContext, authOptions.Value.AllowDevelopmentHeaderAuth);
+            var userId = httpContext.User.GetUserId();
             if (string.IsNullOrWhiteSpace(userId))
             {
                 return Results.Unauthorized();
@@ -245,6 +283,7 @@ public sealed class PassportEndpoints : IEndpoint
                 checkIn.Note));
         })
         .WithName("CreateCheckIn")
+        .RequireRateLimiting("writes")
         .Produces<CheckInDto>(StatusCodes.Status201Created)
         .ProducesValidationProblem()
         .Produces(StatusCodes.Status401Unauthorized)
@@ -254,11 +293,10 @@ public sealed class PassportEndpoints : IEndpoint
             RecordConsentRequest request,
             IValidator<RecordConsentRequest> validator,
             HttpContext httpContext,
-            IOptions<AuthOptions> authOptions,
             AppDbContext db,
             CancellationToken ct) =>
         {
-            var userId = httpContext.User.GetUserId(httpContext, authOptions.Value.AllowDevelopmentHeaderAuth);
+            var userId = httpContext.User.GetUserId();
             if (string.IsNullOrWhiteSpace(userId))
             {
                 return Results.Unauthorized();
@@ -299,17 +337,17 @@ public sealed class PassportEndpoints : IEndpoint
                 existing.ConsentedAt));
         })
         .WithName("RecordConsent")
+        .RequireRateLimiting("writes")
         .Produces<ConsentDto>(StatusCodes.Status200OK)
         .ProducesValidationProblem()
         .Produces(StatusCodes.Status401Unauthorized);
 
         group.MapGet("/export", async (
             HttpContext httpContext,
-            IOptions<AuthOptions> authOptions,
             AppDbContext db,
             CancellationToken ct) =>
         {
-            var userId = httpContext.User.GetUserId(httpContext, authOptions.Value.AllowDevelopmentHeaderAuth);
+            var userId = httpContext.User.GetUserId();
             if (string.IsNullOrWhiteSpace(userId))
             {
                 return Results.Unauthorized();
@@ -336,11 +374,10 @@ public sealed class PassportEndpoints : IEndpoint
 
         group.MapDelete("/account", async (
             HttpContext httpContext,
-            IOptions<AuthOptions> authOptions,
             AppDbContext db,
             CancellationToken ct) =>
         {
-            var userId = httpContext.User.GetUserId(httpContext, authOptions.Value.AllowDevelopmentHeaderAuth);
+            var userId = httpContext.User.GetUserId();
             if (string.IsNullOrWhiteSpace(userId))
             {
                 return Results.Unauthorized();
@@ -355,6 +392,7 @@ public sealed class PassportEndpoints : IEndpoint
             return Results.NoContent();
         })
         .WithName("DeleteAccountData")
+        .RequireRateLimiting("writes")
         .Produces(StatusCodes.Status204NoContent)
         .Produces(StatusCodes.Status401Unauthorized);
     }

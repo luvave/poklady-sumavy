@@ -98,16 +98,27 @@ public sealed class DailyGameEndpoints : IEndpoint
                 return Results.ValidationProblem(validation.ToDictionary());
             }
 
-            var place = await db.Places
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            var candidates = await db.Places
                 .AsNoTracking()
-                .FirstOrDefaultAsync(p => p.Id == request.PlaceId, ct);
+                .Where(p => p.IsGameCandidate)
+                .OrderBy(p => p.Id)
+                .ToListAsync(ct);
 
+            var seed = today.Year * 10000 + today.Month * 100 + today.Day;
+            var rng = new Random(seed);
+            var todayPlaces = candidates
+                .OrderBy(_ => rng.Next())
+                .Take(5)
+                .ToList();
+
+            var place = todayPlaces.FirstOrDefault(p => p.Id == request.PlaceId);
             if (place is null)
             {
                 return Results.Problem(
-                    statusCode: StatusCodes.Status404NotFound,
-                    title: "Place Not Found",
-                    detail: $"No game place matched id '{request.PlaceId}'.");
+                    statusCode: StatusCodes.Status400BadRequest,
+                    title: "Invalid Daily Round",
+                    detail: $"Place '{request.PlaceId}' is not part of today's daily challenge.");
             }
 
             var distanceKm = GeoMath.DistanceKm(
@@ -133,6 +144,7 @@ public sealed class DailyGameEndpoints : IEndpoint
         .WithTags("Game")
         .Produces<SubmitGuessResponse>(StatusCodes.Status200OK)
         .ProducesValidationProblem()
-        .ProducesProblem(StatusCodes.Status404NotFound);
+        .ProducesProblem(StatusCodes.Status400BadRequest)
+        .RequireRateLimiting("writes");
     }
 }

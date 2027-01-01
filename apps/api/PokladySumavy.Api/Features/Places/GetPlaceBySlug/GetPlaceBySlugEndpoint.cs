@@ -42,7 +42,7 @@ public sealed class GetPlaceBySlugEndpoint : IEndpoint
                     Place = p,
                     Distance = GeoMath.DistanceKm(place.Latitude, place.Longitude, p.Latitude, p.Longitude),
                 })
-                .Where(x => x.Distance <= 25.0)
+                .Where(x => x.Distance <= 10.0)
                 .OrderBy(x => x.Distance)
                 .Take(4)
                 .Select(x => PlaceMapper.ToSummary(x.Place, x.Distance))
