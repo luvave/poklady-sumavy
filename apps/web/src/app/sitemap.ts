@@ -29,7 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const api = getServerApiClient();
-    const [placesRes, categories] = await Promise.all([api.listPlaces(), api.listCategories()]);
+    const [atlas, categories] = await Promise.all([api.getAtlasGeoJson(), api.listCategories()]);
 
     for (const cat of categories) {
       entries.push(
@@ -38,10 +38,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       );
     }
 
-    for (const place of placesRes.items) {
+    for (const feature of atlas.features) {
       entries.push(
-        { url: `${base}/cs/places/${place.slugCs}`, changeFrequency: "weekly", priority: 0.9 },
-        { url: `${base}/en/places/${place.slugEn}`, changeFrequency: "weekly", priority: 0.9 },
+        {
+          url: `${base}/cs/places/${feature.properties.slugCs}`,
+          changeFrequency: "weekly",
+          priority: 0.9,
+        },
+        {
+          url: `${base}/en/places/${feature.properties.slugEn}`,
+          changeFrequency: "weekly",
+          priority: 0.9,
+        },
       );
     }
   } catch {

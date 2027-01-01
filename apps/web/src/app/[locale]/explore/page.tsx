@@ -33,7 +33,7 @@ export default async function ExplorePage({ params }: { params: Promise<{ locale
   const t = getMessages(locale);
   let places: PlaceSummaryDto[] = [];
   try {
-    const res = await getServerApiClient().listPlaces();
+    const res = await getServerApiClient().listPlaces({ limit: 500 });
     places = res.items;
   } catch {
     // Graceful empty fallback if API is offline during build
