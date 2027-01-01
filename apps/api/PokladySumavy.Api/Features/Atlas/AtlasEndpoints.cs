@@ -51,6 +51,33 @@ public sealed record AtlasSearchHit(
 
 public sealed class AtlasEndpoints : IEndpoint
 {
+    private static readonly HashSet<string> _allowedCategories = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "vanished-villages",
+        "vanished_village",
+        "monuments",
+        "castles",
+        "castle_ruin",
+        "peaks",
+        "mountain_peak",
+        "lakes",
+        "glacial_lake",
+        "viewpoints",
+        "farms",
+        "local_farm",
+        "breweries",
+        "bakeries",
+        "crafts",
+        "glassmaking",
+    };
+
+    private static readonly HashSet<string> _allowedKinds = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "attraction",
+        "farm",
+        "craft",
+    };
+
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
         app.MapGet("/api/v1/atlas/geojson", async (
@@ -61,8 +88,21 @@ public sealed class AtlasEndpoints : IEndpoint
             HttpContext httpContext,
             CancellationToken ct) =>
         {
-            var catKey = category?.Trim().ToLowerInvariant() ?? "all";
-            var kindKey = kind?.Trim().ToLowerInvariant() ?? "all";
+            var rawCat = category?.Trim().ToLowerInvariant();
+            var rawKind = kind?.Trim().ToLowerInvariant();
+
+            if (!string.IsNullOrEmpty(rawCat) && !_allowedCategories.Contains(rawCat))
+            {
+                return Results.Ok(new AtlasGeoJsonCollection("FeatureCollection", 0, []));
+            }
+
+            if (!string.IsNullOrEmpty(rawKind) && !_allowedKinds.Contains(rawKind))
+            {
+                return Results.Ok(new AtlasGeoJsonCollection("FeatureCollection", 0, []));
+            }
+
+            var catKey = string.IsNullOrEmpty(rawCat) ? "all" : rawCat;
+            var kindKey = string.IsNullOrEmpty(rawKind) ? "all" : rawKind;
             var cacheKey = $"atlas:geojson:v1:{catKey}:{kindKey}";
 
             var result = await cache.GetOrCreateAsync(
