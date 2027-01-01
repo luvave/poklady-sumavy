@@ -16,6 +16,7 @@ import { useState } from "react";
 
 const dataTableFeatures = tableFeatures({
   rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
 });
 
 export type AppTableColumn<TData extends RowData> = ColumnDef<
@@ -47,7 +48,6 @@ export function AppDataTable<TData extends RowData>({
     columns,
     state: { sorting },
     onSortingChange: setSorting,
-    sortedRowModel: createSortedRowModel(),
     sortFns,
   });
 
