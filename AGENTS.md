@@ -17,7 +17,7 @@
 3. **SRP & DRY:** Keep route files thin; put business logic in `features/*` (FE) and Vertical Slice `Handler.cs` (BE). Derive frontend API types from `.NET` OpenAPI (`pnpm gen:api`) instead of duplicating DTOs.
 4. **SEO & Performance First:** Public pages (`/`, `/objevuj`, `/mista/[slug]`, `/farmy/[slug]`, `/kategorie/[slug]`) MUST render semantic SSR/ISR HTML with `JSON-LD`, `canonical`, and bidirectional `hreflang` (`cs` / `en`). Never call slow upstream APIs (Wikidata/OSM) on user request paths.
 5. **License & GDPR Compliance:** Only permissive open-source dependencies (MIT/Apache-2.0/BSD/ISC/MPL-2.0) are permitted (`pnpm licenses:check`). Every Wikimedia Commons image must display its author and license; maps must display `© OpenStreetMap contributors` (ODbL).
-6. **Conventional Commits:** Enforced by Husky + Commitlint (`feat:`, `fix:`, `refactor:`, `perf:`, `docs:`, `test:`, `ci:`, `chore:`).
+6. **Conventional Commits & Branching:** Commits are enforced by Husky + Commitlint (`feat:`, `fix:`, `refactor:`, `perf:`, `docs:`, `test:`, `ci:`, `chore:`). Use standardized branch names (`feat/<slug>`, `fix/<slug>`, `chore/<slug>`, `docs/<slug>`) and submit all changes via pull requests.
 
 ## Key Commands
 
