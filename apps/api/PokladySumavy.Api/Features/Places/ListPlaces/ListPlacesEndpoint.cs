@@ -116,7 +116,8 @@ public sealed class ListPlacesEndpoint : IEndpoint
             "castle_ruin" or "castles" => ["castle_ruin", "castles"],
             "mountain_peak" or "peaks" => ["mountain_peak", "peaks"],
             "glacial_lake" or "lakes" => ["glacial_lake", "lakes"],
-            "local_farm" or "farms" => ["local_farm", "farms", "bakeries", "breweries"],
+            "local_farm" => ["local_farm", "farms", "bakeries", "breweries"],
+            "farms" => ["local_farm", "farms"],
             "glassmaking" or "crafts" => ["glassmaking", "crafts"],
             _ => [category],
         };
