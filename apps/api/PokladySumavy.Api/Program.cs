@@ -2,8 +2,8 @@ using System.Threading.RateLimiting;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using PokladySumavy.Api.Common;
 using PokladySumavy.Api.Features.Game;
 using PokladySumavy.Api.Features.Passport;
@@ -25,11 +25,17 @@ builder.Services.AddSingleton<IAppCache, HybridAppCache>();
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddFixedWindowLimiter("writes", limiter =>
+    options.AddPolicy("writes", httpContext =>
     {
-        limiter.PermitLimit = 30;
-        limiter.Window = TimeSpan.FromMinutes(1);
-        limiter.QueueLimit = 0;
+        var partitionKey = httpContext.User.GetUserId()
+            ?? httpContext.Connection.RemoteIpAddress?.ToString()
+            ?? "anonymous";
+        return RateLimitPartition.GetFixedWindowLimiter(partitionKey, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 30,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0,
+        });
     });
 });
 
@@ -43,13 +49,16 @@ builder.Services.AddScoped<IValidator<SubmitGuessRequest>, SubmitGuessValidator>
 builder.Services.AddScoped<IValidator<CreateCheckInRequest>, CreateCheckInValidator>();
 builder.Services.AddScoped<IValidator<RecordConsentRequest>, RecordConsentValidator>();
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? builder.Configuration["DATABASE_URL"];
+var defaultConnection = builder.Configuration.GetConnectionString("DefaultConnection");
+var rawConnectionString = !string.IsNullOrWhiteSpace(defaultConnection)
+    ? defaultConnection
+    : builder.Configuration["DATABASE_URL"];
 
-if (!string.IsNullOrWhiteSpace(connectionString))
+if (!string.IsNullOrWhiteSpace(rawConnectionString))
 {
+    var normalizedConnectionString = NormalizePostgresConnectionString(rawConnectionString);
     builder.Services.AddDbContext<AppDbContext>(options =>
-        options.UseNpgsql(connectionString, npgsql => npgsql.UseNetTopologySuite()));
+        options.UseNpgsql(normalizedConnectionString, npgsql => npgsql.UseNetTopologySuite()));
 }
 else if (builder.Environment.IsDevelopment())
 {
@@ -64,13 +73,14 @@ else
 }
 
 var authConfig = builder.Configuration.GetSection(AuthOptions.SectionName).Get<AuthOptions>() ?? new AuthOptions();
-var clerkIssuer = !string.IsNullOrWhiteSpace(authConfig.ClerkIssuer)
-    ? authConfig.ClerkIssuer
-    : builder.Configuration["CLERK_ISSUER"];
+var clerkIssuer = !string.IsNullOrWhiteSpace(builder.Configuration["CLERK_ISSUER"])
+    ? builder.Configuration["CLERK_ISSUER"]
+    : authConfig.ClerkIssuer;
 
 var useDevHeaderAuth = builder.Environment.IsDevelopment() && authConfig.AllowDevelopmentHeaderAuth;
+const string DevOrJwtScheme = "DevOrJwt";
 var defaultScheme = useDevHeaderAuth
-    ? DevHeaderAuthenticationHandler.SchemeName
+    ? DevOrJwtScheme
     : JwtBearerDefaults.AuthenticationScheme;
 
 var authBuilder = builder.Services.AddAuthentication(defaultScheme)
@@ -86,6 +96,13 @@ var authBuilder = builder.Services.AddAuthentication(defaultScheme)
 
 if (useDevHeaderAuth)
 {
+    authBuilder.AddPolicyScheme(DevOrJwtScheme, DevOrJwtScheme, options =>
+    {
+        options.ForwardDefaultSelector = context =>
+            context.Request.Headers.ContainsKey("X-Dev-User-Id")
+                ? DevHeaderAuthenticationHandler.SchemeName
+                : JwtBearerDefaults.AuthenticationScheme;
+    });
     authBuilder.AddScheme<AuthenticationSchemeOptions, DevHeaderAuthenticationHandler>(
         DevHeaderAuthenticationHandler.SchemeName,
         _ => { });
@@ -94,9 +111,12 @@ if (useDevHeaderAuth)
 builder.Services.AddAuthorization();
 
 var corsConfig = builder.Configuration.GetSection(CorsOptions.SectionName).Get<CorsOptions>() ?? new CorsOptions();
-var allowedOriginsRaw = !string.IsNullOrWhiteSpace(corsConfig.AllowedOrigins)
-    ? corsConfig.AllowedOrigins
-    : builder.Configuration["CORS_ALLOWED_ORIGINS"] ?? "http://localhost:3000";
+var corsEnvOverride = builder.Configuration["CORS_ALLOWED_ORIGINS"];
+var allowedOriginsRaw = !string.IsNullOrWhiteSpace(corsEnvOverride)
+    ? corsEnvOverride
+    : !string.IsNullOrWhiteSpace(corsConfig.AllowedOrigins)
+        ? corsConfig.AllowedOrigins
+        : "http://localhost:3000";
 
 builder.Services.AddCors(options =>
 {
@@ -115,9 +135,9 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseCors();
-app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {
@@ -138,5 +158,35 @@ using (var scope = app.Services.CreateScope())
 }
 
 await app.RunAsync();
+
+static string NormalizePostgresConnectionString(string raw)
+{
+    if (!raw.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) &&
+        !raw.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase))
+    {
+        return raw;
+    }
+
+    var uri = new Uri(raw);
+    var userInfo = uri.UserInfo.Split(':', 2);
+    var csb = new NpgsqlConnectionStringBuilder
+    {
+        Host = uri.Host,
+        Port = uri.Port > 0 ? uri.Port : 5432,
+        Database = uri.AbsolutePath.TrimStart('/'),
+        Username = userInfo.Length > 0 ? Uri.UnescapeDataString(userInfo[0]) : string.Empty,
+        Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : string.Empty,
+        SslMode = SslMode.Require,
+    };
+
+    var query = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(uri.Query);
+    if (query.TryGetValue("sslmode", out var sslMode) &&
+        Enum.TryParse<SslMode>(sslMode.ToString(), ignoreCase: true, out var parsedSsl))
+    {
+        csb.SslMode = parsedSsl;
+    }
+
+    return csb.ConnectionString;
+}
 
 public partial class Program;
