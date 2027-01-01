@@ -53,12 +53,15 @@ public sealed class AtlasEndpoints : IEndpoint
 {
     private static readonly HashSet<string> _allowedCategories = new(StringComparer.OrdinalIgnoreCase)
     {
+        "all",
         "vanished-villages",
         "vanished_village",
         "monuments",
         "castles",
+        "castle",
         "castle_ruin",
         "peaks",
+        "peak",
         "mountain_peak",
         "lakes",
         "glacial_lake",
@@ -73,6 +76,7 @@ public sealed class AtlasEndpoints : IEndpoint
 
     private static readonly HashSet<string> _allowedKinds = new(StringComparer.OrdinalIgnoreCase)
     {
+        "all",
         "attraction",
         "farm",
         "craft",
