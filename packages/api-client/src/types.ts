@@ -15,6 +15,19 @@ export interface WeatherForecastDto {
 
 export type PlaceKind = "attraction" | "farm" | "craft";
 
+export interface SemanticRelationDto {
+  relationType: string;
+  slugCs: string;
+  slugEn: string;
+  nameCs: string;
+  nameEn: string;
+  nameDe: string | null;
+  category: string;
+  kind: PlaceKind;
+  year: number | null;
+  distanceKm: number | null;
+}
+
 export interface PlaceSummaryDto {
   id: string;
   slugCs: string;
@@ -23,13 +36,18 @@ export interface PlaceSummaryDto {
   category: string;
   nameCs: string;
   nameEn: string;
+  nameDe: string | null;
   summaryCs: string;
   summaryEn: string;
   latitude: number;
   longitude: number;
   elevationM: number | null;
   regionArea: string;
+  municipality: string | null;
+  yearFounded: number | null;
+  yearDissolved: number | null;
   websiteUrl: string | null;
+  openingHours: string | null;
   mapyCzUrl: string;
   productsCs: string[];
   productsEn: string[];
@@ -38,16 +56,68 @@ export interface PlaceSummaryDto {
 }
 
 export interface PlaceDetailDto extends PlaceSummaryDto {
+  subcategory: string | null;
   historyCs: string;
   historyEn: string;
   historicalEra: string | null;
-  yearFounded: number | null;
   wikidataQid: string | null;
   wikidataUrl: string | null;
+  npuId: string | null;
+  npuUrl: string | null;
+  wikipediaCsUrl: string | null;
+  wikipediaEnUrl: string | null;
   osmId: string | null;
-  openingHours: string | null;
+  phone: string | null;
   nearbyProducers: PlaceSummaryDto[];
+  semanticRelations: SemanticRelationDto[];
   weather: WeatherForecastDto | null;
+}
+
+export interface AtlasGeoJsonProperties {
+  slugCs: string;
+  slugEn: string;
+  nameCs: string;
+  nameEn: string;
+  nameDe: string | null;
+  kind: PlaceKind;
+  category: string;
+  municipality: string | null;
+  year: number | null;
+  elevationM: number | null;
+  hasImage: boolean;
+  hasWikidata: boolean;
+  hasNpu: boolean;
+}
+
+export interface AtlasGeoJsonFeature {
+  type: "Feature";
+  geometry: {
+    type: "Point";
+    coordinates: [number, number];
+  };
+  properties: AtlasGeoJsonProperties;
+}
+
+export interface AtlasGeoJsonCollection {
+  type: "FeatureCollection";
+  totalCount: number;
+  features: AtlasGeoJsonFeature[];
+}
+
+export interface AtlasSearchHit {
+  slugCs: string;
+  slugEn: string;
+  nameCs: string;
+  nameEn: string;
+  nameDe: string | null;
+  kind: PlaceKind;
+  category: string;
+  municipality: string | null;
+  year: number | null;
+  latitude: number;
+  longitude: number;
+  wikidataQid: string | null;
+  npuId: string | null;
 }
 
 export interface ListPlacesResponse {
@@ -148,6 +218,10 @@ export interface StatsResponse {
   totalPlaces: number;
   attractionsCount: number;
   farmsAndCraftsCount: number;
+  vanishedVillagesCount: number;
+  monumentsCount: number;
+  wikidataEntitiesCount: number;
+  osmProducersCount: number;
   gameCandidatesCount: number;
   runtime: string;
   databaseProvider: string;

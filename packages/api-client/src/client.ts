@@ -1,4 +1,6 @@
 import type {
+  AtlasGeoJsonCollection,
+  AtlasSearchHit,
   CategoryDto,
   CheckInDto,
   ConsentDto,
@@ -38,6 +40,9 @@ export interface ListPlacesParams {
   nearLat?: number;
   nearLon?: number;
   radiusKm?: number;
+  limit?: number;
+  offset?: number;
+  hasImage?: boolean;
 }
 
 export function createApiClient(config: ApiClientConfig) {
@@ -88,6 +93,30 @@ export function createApiClient(config: ApiClientConfig) {
   }
 
   return {
+    getAtlasGeoJson(params?: {
+      category?: string;
+      kind?: string;
+    }): Promise<AtlasGeoJsonCollection> {
+      const search = new URLSearchParams();
+      if (params?.category) search.set("category", params.category);
+      if (params?.kind) search.set("kind", params.kind);
+      const qs = search.toString();
+      return request<AtlasGeoJsonCollection>(`/api/v1/atlas/geojson${qs ? `?${qs}` : ""}`);
+    },
+
+    searchAtlas(params?: {
+      q?: string;
+      category?: string;
+      limit?: number;
+    }): Promise<AtlasSearchHit[]> {
+      const search = new URLSearchParams();
+      if (params?.q) search.set("q", params.q);
+      if (params?.category) search.set("category", params.category);
+      if (params?.limit !== undefined) search.set("limit", String(params.limit));
+      const qs = search.toString();
+      return request<AtlasSearchHit[]>(`/api/v1/atlas/search${qs ? `?${qs}` : ""}`);
+    },
+
     listPlaces(params?: ListPlacesParams): Promise<ListPlacesResponse> {
       const search = new URLSearchParams();
       if (params?.kind) search.set("kind", params.kind);
@@ -96,6 +125,9 @@ export function createApiClient(config: ApiClientConfig) {
       if (params?.nearLat !== undefined) search.set("nearLat", String(params.nearLat));
       if (params?.nearLon !== undefined) search.set("nearLon", String(params.nearLon));
       if (params?.radiusKm !== undefined) search.set("radiusKm", String(params.radiusKm));
+      if (params?.limit !== undefined) search.set("limit", String(params.limit));
+      if (params?.offset !== undefined) search.set("offset", String(params.offset));
+      if (params?.hasImage !== undefined) search.set("hasImage", String(params.hasImage));
       const qs = search.toString();
       return request<ListPlacesResponse>(`/api/v1/places${qs ? `?${qs}` : ""}`);
     },

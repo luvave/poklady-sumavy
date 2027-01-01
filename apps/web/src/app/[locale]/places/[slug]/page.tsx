@@ -6,19 +6,21 @@ import {
   AppCard,
   AppContainer,
   AppDivider,
+  AppGrid,
   AppGroup,
+  AppImage,
   AppSimpleGrid,
   AppStack,
   AppText,
   AppTitle,
 } from "@poklady/ui";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PlaceActions } from "@/features/places/place-actions";
-import { PlaceCard } from "@/features/places/place-card";
 import { getServerApiClient } from "@/lib/api";
-import { getMessages, isValidLocale, pickLocalized } from "@/lib/i18n";
+import { isValidLocale, type Locale, pickLocalized } from "@/lib/i18n";
 import { buildLocalizedMetadata, buildPlaceJsonLd } from "@/lib/seo";
+import { TimeMachineMap } from "@/lib/time-machine-map";
 
 export const revalidate = 300;
 
@@ -62,19 +64,32 @@ export async function generateMetadata({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
-  const { locale, slug } = await params;
-  if (!isValidLocale(locale)) return {};
+  const { locale: raw, slug } = await params;
+  const locale: Locale = isValidLocale(raw) ? raw : "cs";
   const place = await fetchPlace(slug);
-  if (!place) return {};
+  if (!place) return { title: "Not found — Poklady Šumavy" };
 
+  const name = pickLocalized(locale, place.nameCs, place.nameEn);
+  const summary = pickLocalized(locale, place.summaryCs, place.summaryEn);
   return buildLocalizedMetadata({
     locale,
-    title: pickLocalized(locale, place.nameCs, place.nameEn),
-    description: pickLocalized(locale, place.summaryCs, place.summaryEn),
-    csPath: `/cs/places/${place.slugCs}`,
-    enPath: `/en/places/${place.slugEn}`,
-    imageUrl: place.media.imageUrl,
+    csPath: `/places/${place.slugCs}`,
+    enPath: `/places/${place.slugEn}`,
+    title: `${name} — ${locale === "cs" ? "Stroj času & Sémantický atlas" : "Time Machine & Semantic Atlas"} | Poklady Šumavy`,
+    description: summary,
+    imageUrl: place.media.imageUrl || undefined,
   });
+}
+
+function relationLabel(type: string, locale: Locale): string {
+  switch (type) {
+    case "same-municipality":
+      return locale === "cs" ? "Stejná obec (P131)" : "Same municipality (P131)";
+    case "nearby-vanished":
+      return locale === "cs" ? "Zaniklá osada v okolí" : "Nearby vanished village";
+    default:
+      return locale === "cs" ? "Související památka" : "Related heritage";
+  }
 }
 
 export default async function PlaceDetailPage({
@@ -82,171 +97,452 @@ export default async function PlaceDetailPage({
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }) {
-  const { locale, slug } = await params;
-  if (!isValidLocale(locale)) notFound();
-
+  const { locale: raw, slug } = await params;
+  const locale: Locale = isValidLocale(raw) ? raw : "cs";
   const place = await fetchPlace(slug);
   if (!place) notFound();
 
-  const t = getMessages(locale);
   const name = pickLocalized(locale, place.nameCs, place.nameEn);
   const summary = pickLocalized(locale, place.summaryCs, place.summaryEn);
   const history = pickLocalized(locale, place.historyCs, place.historyEn);
-  const products = locale === "en" ? place.productsEn : place.productsCs;
+  const products = locale === "cs" ? place.productsCs : place.productsEn;
   const jsonLd = buildPlaceJsonLd(place, locale);
+  const isVanished = place.category === "vanished-villages";
 
   return (
-    <AppContainer size="lg" py="xl">
+    <AppContainer size="xl" py="xl">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
       <AppStack gap="xl">
-        <AppStack gap="sm">
-          <AppGroup gap="xs">
-            <AppBadge color={place.kind === "attraction" ? "spruce" : "amber"} variant="light">
-              {place.kind}
-            </AppBadge>
-            <AppBadge color="gray" variant="outline">
-              {place.regionArea}
-            </AppBadge>
-            {place.elevationM ? (
-              <AppBadge color="gray" variant="light">
-                {place.elevationM} m
-              </AppBadge>
-            ) : null}
+        {/* Breadcrumb + Editorial Header */}
+        <div>
+          <AppGroup gap={8} mb="sm">
+            <Link
+              href={`/${locale}`}
+              style={{ fontSize: 13, color: "#1e5233", fontWeight: 600, textDecoration: "none" }}
+            >
+              ← {locale === "cs" ? "Zpět na Sémantický atlas" : "Back to Semantic Atlas"}
+            </Link>
           </AppGroup>
 
-          <AppTitle order={1}>{name}</AppTitle>
-          <AppText size="lg" c="dimmed">
+          <AppGroup gap="xs" mb="xs" wrap="wrap">
+            <AppBadge color={isVanished ? "red" : place.kind === "attraction" ? "spruce" : "amber"}>
+              {place.category}
+            </AppBadge>
+            {place.municipality && (
+              <AppBadge variant="light" color="gray">
+                {place.municipality}
+              </AppBadge>
+            )}
+            {place.elevationM && (
+              <AppBadge variant="light" color="teal">
+                {place.elevationM} m n. m.
+              </AppBadge>
+            )}
+            {place.yearFounded && (
+              <AppBadge variant="outline" color="spruce">
+                {locale === "cs" ? `Vznik: ${place.yearFounded}` : `Founded: ${place.yearFounded}`}
+              </AppBadge>
+            )}
+            {place.yearDissolved && (
+              <AppBadge variant="filled" color="red">
+                {locale === "cs"
+                  ? `Zánik: ${place.yearDissolved}`
+                  : `Dissolved: ${place.yearDissolved}`}
+              </AppBadge>
+            )}
+            {place.wikidataQid && (
+              <AppBadge variant="dot" color="teal">
+                Wikidata {place.wikidataQid}
+              </AppBadge>
+            )}
+            {place.npuId && (
+              <AppBadge variant="dot" color="orange">
+                NPÚ {place.npuId}
+              </AppBadge>
+            )}
+          </AppGroup>
+
+          <AppTitle order={1} fz={{ base: 30, sm: 42 }} lh={1.15}>
+            {name}
+          </AppTitle>
+
+          {place.nameDe && place.nameDe !== name && (
+            <AppText size="md" c="dimmed" fs="italic" mt={4}>
+              {locale === "cs" ? "Historický německý název:" : "Historical German name:"}{" "}
+              <strong>{place.nameDe}</strong>
+            </AppText>
+          )}
+
+          <AppText size="lg" c="dimmed" mt="xs" maw={820}>
             {summary}
           </AppText>
+        </div>
 
-          <AppGroup mt="xs" wrap="wrap">
-            <PlaceActions placeId={place.id} locale={locale} />
-            <AppButton
-              component="a"
-              href={place.mapyCzUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="outline"
-              size="sm"
-            >
-              {t.detail.openMapyCz}
-            </AppButton>
-            {place.websiteUrl ? (
-              <AppButton
-                component="a"
-                href={place.websiteUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="subtle"
-                size="sm"
-              >
-                {t.detail.visitWebsite}
-              </AppButton>
-            ) : null}
-            {place.wikidataUrl ? (
-              <AppButton
-                component="a"
-                href={place.wikidataUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="subtle"
-                size="sm"
-              >
-                {t.detail.wikidataLink}
-              </AppButton>
-            ) : null}
+        {/* HERO FEATURE: Embedded 8-Era Interactive Time Machine */}
+        <section>
+          <AppGroup justify="space-between" align="flex-end" mb="sm" wrap="wrap">
+            <div>
+              <AppTitle order={2} fz={24}>
+                {locale === "cs"
+                  ? "Stroj času: Historické mapy (1836–2026)"
+                  : "Time Machine: Historical Maps (1836–2026)"}
+              </AppTitle>
+              <AppText size="sm" c="dimmed">
+                {locale === "cs"
+                  ? "Táhni posuvníkem uprostřed a porovnej II. a III. vojenské mapování, letecké snímky z 50. let, Lidar reliéf a dnešní Šumavu."
+                  : "Drag the slider to compare 19th-century imperial surveys, 1950s aerials, Lidar terrain relief, and today's Šumava."}
+              </AppText>
+            </div>
+            <AppGroup gap="xs">
+              <AppAnchor href={place.mapyCzUrl} target="_blank" rel="noopener noreferrer">
+                <AppButton size="xs" variant="light" color="spruce">
+                  {locale === "cs" ? "Otevřít v Mapy.cz" : "Open in Mapy.cz"} ↗
+                </AppButton>
+              </AppAnchor>
+              {place.websiteUrl && (
+                <AppAnchor href={place.websiteUrl} target="_blank" rel="noopener noreferrer">
+                  <AppButton size="xs" color="amber">
+                    {locale === "cs" ? "Web výrobce" : "Visit website"} ↗
+                  </AppButton>
+                </AppAnchor>
+              )}
+            </AppGroup>
           </AppGroup>
-        </AppStack>
 
-        <figure style={{ margin: 0 }}>
-          <img
-            src={place.media.imageUrl}
-            alt={name}
-            style={{ width: "100%", maxHeight: 460, objectFit: "cover", borderRadius: 12 }}
+          <TimeMachineMap
+            latitude={place.latitude}
+            longitude={place.longitude}
+            placeName={name}
+            locale={locale}
+            defaultLeftEra={isVanished ? "ortofoto-1950" : "military-2"}
+            defaultRightEra="ortofoto-now"
+            zoom={14.5}
+            height={480}
           />
-          <figcaption style={{ fontSize: 12, color: "#64748b", marginTop: 6 }}>
-            {t.detail.photoAttribution}: {place.media.author} —{" "}
-            <AppAnchor
-              href={place.media.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              size="xs"
-            >
-              {place.media.license}
-            </AppAnchor>
-          </figcaption>
-        </figure>
+        </section>
 
-        <AppSimpleGrid cols={{ base: 1, md: 3 }} spacing="md">
-          <AppCard padding="lg" style={{ gridColumn: "span 2" }}>
-            <AppStack gap="sm">
-              <AppTitle order={3}>{t.detail.historyTitle}</AppTitle>
-              <AppText>{history}</AppText>
+        {/* Story + Photo + Weather + Semantic Sources */}
+        <AppGrid>
+          <AppGrid.Col span={{ base: 12, md: 8 }}>
+            <AppStack gap="lg">
+              {place.media.imageUrl && (
+                <div>
+                  <AppImage src={place.media.imageUrl} alt={name} h={380} radius="lg" fit="cover" />
+                  <AppText size="xs" c="dimmed" mt={6}>
+                    {locale === "cs" ? "Foto:" : "Photo:"} {place.media.author} —{" "}
+                    <AppAnchor
+                      href={place.media.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      size="xs"
+                    >
+                      {place.media.license} (Wikimedia Commons ↗)
+                    </AppAnchor>
+                  </AppText>
+                </div>
+              )}
 
-              {products.length > 0 ? (
-                <>
-                  <AppDivider my="xs" />
-                  <AppTitle order={4}>{t.detail.productsTitle}</AppTitle>
-                  <AppGroup gap="xs">
-                    {products.map((item) => (
-                      <AppBadge key={item} color="amber" variant="light" size="md">
-                        {item}
-                      </AppBadge>
-                    ))}
-                  </AppGroup>
-                </>
-              ) : null}
-
-              {place.openingHours ? (
-                <AppText size="sm" c="dimmed">
-                  {t.detail.openingHours}: {place.openingHours}
-                </AppText>
-              ) : null}
-            </AppStack>
-          </AppCard>
-
-          <AppCard padding="lg">
-            <AppStack gap="xs">
-              <AppTitle order={4}>{t.detail.weatherTitle}</AppTitle>
-              {place.weather ? (
-                <>
-                  <AppTitle order={2} c="spruce">
-                    {place.weather.temperatureC} °C
+              {history && (
+                <AppCard p="lg">
+                  <AppTitle order={2} fz={22} mb="sm">
+                    {locale === "cs" ? "Historie & kontext" : "History & Context"}
                   </AppTitle>
-                  <AppText size="sm">
-                    {t.detail.wind}: {place.weather.windSpeedKmh} km/h
+                  <AppText size="md" lh={1.75}>
+                    {history}
                   </AppText>
-                  <AppText size="xs" c="dimmed" mt="sm">
-                    {place.weather.attribution}
+                </AppCard>
+              )}
+
+              {/* Semantic Web Knowledge Graph Neighbors */}
+              {place.semanticRelations.length > 0 && (
+                <AppCard p="lg">
+                  <AppTitle order={2} fz={22} mb={4}>
+                    {locale === "cs"
+                      ? "Sémantický graf souvislostí (Wikidata)"
+                      : "Semantic Knowledge Graph Connections"}
+                  </AppTitle>
+                  <AppText size="sm" c="dimmed" mb="md">
+                    {locale === "cs"
+                      ? "Propojené entity ze stejné obce a blízkého okolí v RDF grafu:"
+                      : "Connected entities in the same municipality and surrounding RDF graph:"}
                   </AppText>
-                </>
-              ) : (
-                <AppText size="sm" c="dimmed">
-                  —
-                </AppText>
+
+                  <AppSimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
+                    {place.semanticRelations.map((rel) => {
+                      const relSlug = locale === "cs" ? rel.slugCs : rel.slugEn;
+                      const relName = locale === "cs" ? rel.nameCs : rel.nameEn;
+                      return (
+                        <Link
+                          key={`${rel.relationType}-${rel.slugCs}`}
+                          href={`/${locale}/places/${relSlug}`}
+                          style={{ textDecoration: "none", color: "inherit" }}
+                        >
+                          <AppCard
+                            p="sm"
+                            withBorder
+                            style={{
+                              background: "#f9fbfa",
+                              height: "100%",
+                            }}
+                          >
+                            <AppGroup justify="space-between" mb={4}>
+                              <AppBadge
+                                size="xs"
+                                variant="light"
+                                color={rel.category === "vanished-villages" ? "red" : "spruce"}
+                              >
+                                {relationLabel(rel.relationType, locale)}
+                              </AppBadge>
+                              {rel.distanceKm != null && (
+                                <AppText size="xs" c="dimmed">
+                                  {rel.distanceKm.toFixed(1)} km
+                                </AppText>
+                              )}
+                            </AppGroup>
+                            <AppText fw={600} size="sm">
+                              {relName}
+                            </AppText>
+                            {rel.nameDe && rel.nameDe !== relName && (
+                              <AppText size="xs" c="dimmed" fs="italic">
+                                {rel.nameDe}
+                              </AppText>
+                            )}
+                          </AppCard>
+                        </Link>
+                      );
+                    })}
+                  </AppSimpleGrid>
+                </AppCard>
               )}
             </AppStack>
-          </AppCard>
-        </AppSimpleGrid>
+          </AppGrid.Col>
 
-        <section>
-          <AppTitle order={2} mb="md">
-            {t.detail.nearbyFarmsTitle}
-          </AppTitle>
-          {place.nearbyProducers.length === 0 ? (
-            <AppText c="dimmed">{t.detail.noNearbyFarms}</AppText>
-          ) : (
+          {/* Right Sidebar: Live Weather + Linked Open Data Passport + Producer Info */}
+          <AppGrid.Col span={{ base: 12, md: 4 }}>
+            <AppStack gap="md">
+              {/* Live Mountain Weather */}
+              <AppCard p="lg" style={{ background: "#f4f9f5" }}>
+                <AppTitle order={3} fz={17} mb="xs">
+                  {locale === "cs" ? "Aktuální počasí" : "Live weather"}
+                </AppTitle>
+                {place.weather ? (
+                  <>
+                    <AppGroup gap="lg" mb="xs">
+                      <div>
+                        <AppText size="xs" c="dimmed">
+                          {locale === "cs" ? "Teplota" : "Temperature"}
+                        </AppText>
+                        <AppText fz={28} fw={800} c="spruce">
+                          {Math.round(place.weather.temperatureC)} °C
+                        </AppText>
+                      </div>
+                      <div>
+                        <AppText size="xs" c="dimmed">
+                          {locale === "cs" ? "Vítr" : "Wind"}
+                        </AppText>
+                        <AppText fz={20} fw={700}>
+                          {place.weather.windSpeedKmh} km/h
+                        </AppText>
+                      </div>
+                    </AppGroup>
+                    <AppAnchor
+                      href={place.weather.attributionUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      size="xs"
+                    >
+                      {place.weather.attribution}
+                    </AppAnchor>
+                  </>
+                ) : (
+                  <AppText size="sm" c="dimmed">
+                    —
+                  </AppText>
+                )}
+              </AppCard>
+
+              {/* Producer Metadata (if Farm/Craft) */}
+              {(place.openingHours || place.phone || products.length > 0) && (
+                <AppCard p="lg">
+                  <AppTitle order={3} fz={17} mb="xs">
+                    {locale === "cs" ? "Informace o výrobci" : "Producer details"}
+                  </AppTitle>
+                  <AppStack gap="xs">
+                    {products.length > 0 && (
+                      <AppGroup gap={6}>
+                        {products.map((prod) => (
+                          <AppBadge key={prod} color="amber" variant="light">
+                            {prod}
+                          </AppBadge>
+                        ))}
+                      </AppGroup>
+                    )}
+                    {place.openingHours && (
+                      <AppText size="sm">
+                        <strong>{locale === "cs" ? "Otevírací doba:" : "Hours:"}</strong>{" "}
+                        {place.openingHours}
+                      </AppText>
+                    )}
+                    {place.phone && (
+                      <AppText size="sm">
+                        <strong>{locale === "cs" ? "Telefon:" : "Phone:"}</strong> {place.phone}
+                      </AppText>
+                    )}
+                  </AppStack>
+                </AppCard>
+              )}
+
+              {/* Linked Open Data / Semantic Web Sources Card */}
+              <AppCard p="lg">
+                <AppTitle order={3} fz={17} mb="xs">
+                  {locale === "cs" ? "Sémantický web & zdroje" : "Semantic Web & Sources"}
+                </AppTitle>
+                <AppStack gap="xs">
+                  <AppText size="xs" c="dimmed">
+                    GPS: {place.latitude.toFixed(5)}° N, {place.longitude.toFixed(5)}° E
+                  </AppText>
+                  <AppDivider />
+                  {place.wikidataUrl && (
+                    <AppAnchor
+                      href={place.wikidataUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      size="sm"
+                    >
+                      Wikidata RDF ({place.wikidataQid}) ↗
+                    </AppAnchor>
+                  )}
+                  {place.npuUrl && (
+                    <AppAnchor
+                      href={place.npuUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      size="sm"
+                    >
+                      NPÚ Památkový katalog ({place.npuId}) ↗
+                    </AppAnchor>
+                  )}
+                  {place.wikipediaCsUrl && (
+                    <AppAnchor
+                      href={place.wikipediaCsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      size="sm"
+                    >
+                      Wikipedie (CS) ↗
+                    </AppAnchor>
+                  )}
+                  {place.wikipediaEnUrl && (
+                    <AppAnchor
+                      href={place.wikipediaEnUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      size="sm"
+                    >
+                      Wikipedia (EN) ↗
+                    </AppAnchor>
+                  )}
+                  {place.osmId && (
+                    <AppAnchor
+                      href={`https://www.openstreetmap.org/${place.osmId}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      size="sm"
+                    >
+                      OpenStreetMap ({place.osmId}) ↗
+                    </AppAnchor>
+                  )}
+                </AppStack>
+              </AppCard>
+            </AppStack>
+          </AppGrid.Col>
+        </AppGrid>
+
+        {/* SECTION #3: Nearby Local Šumava Producers (from 460+ OSM points) */}
+        {place.nearbyProducers.length > 0 && (
+          <section>
+            <AppDivider mb="lg" />
+            <AppTitle order={2} fz={24} mb={4}>
+              {locale === "cs"
+                ? "Co dnes koupit v okolí (lokální farmy, pekárny & řemesla)"
+                : "Buy local nearby (farms, bakeries & crafts)"}
+            </AppTitle>
+            <AppText size="sm" c="dimmed" mb="md">
+              {locale === "cs"
+                ? "Automaticky napárovaní nejbližší šumavští výrobci a lokální podniky z OpenStreetMap v okruhu 15 km:"
+                : "Automatically matched Šumava producers and local businesses from OpenStreetMap within 15 km:"}
+            </AppText>
+
             <AppSimpleGrid cols={{ base: 1, sm: 2, lg: 3 }} spacing="md">
-              {place.nearbyProducers.map((producer) => (
-                <PlaceCard key={producer.id} place={producer} locale={locale} />
-              ))}
+              {place.nearbyProducers.map((prod) => {
+                const prodSlug = locale === "cs" ? prod.slugCs : prod.slugEn;
+                const prodName = locale === "cs" ? prod.nameCs : prod.nameEn;
+                return (
+                  <AppCard key={prod.id} p="md" withBorder>
+                    <AppStack gap="xs" justify="space-between" h="100%">
+                      <div>
+                        <AppGroup justify="space-between" mb={6}>
+                          <AppBadge color="amber" variant="light" size="sm">
+                            {prod.category}
+                          </AppBadge>
+                          {prod.distanceKm != null && (
+                            <AppBadge color="spruce" variant="outline" size="sm">
+                              {prod.distanceKm.toFixed(1)} km
+                            </AppBadge>
+                          )}
+                        </AppGroup>
+
+                        <Link
+                          href={`/${locale}/places/${prodSlug}`}
+                          style={{ textDecoration: "none", color: "inherit" }}
+                        >
+                          <AppText fw={700} size="md">
+                            {prodName}
+                          </AppText>
+                        </Link>
+
+                        <AppText size="xs" c="dimmed" mt={4} lineClamp={2}>
+                          {pickLocalized(locale, prod.summaryCs, prod.summaryEn)}
+                        </AppText>
+
+                        {prod.openingHours && (
+                          <AppText size="xs" c="dimmed" mt={6}>
+                            {prod.openingHours}
+                          </AppText>
+                        )}
+                      </div>
+
+                      <AppGroup gap="xs" mt="xs">
+                        {prod.websiteUrl && (
+                          <AppAnchor
+                            href={prod.websiteUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            size="xs"
+                          >
+                            {locale === "cs" ? "Web výrobce ↗" : "Website ↗"}
+                          </AppAnchor>
+                        )}
+                        <AppAnchor
+                          href={prod.mapyCzUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          size="xs"
+                        >
+                          Mapy.cz ↗
+                        </AppAnchor>
+                      </AppGroup>
+                    </AppStack>
+                  </AppCard>
+                );
+              })}
             </AppSimpleGrid>
-          )}
-        </section>
+          </section>
+        )}
       </AppStack>
     </AppContainer>
   );

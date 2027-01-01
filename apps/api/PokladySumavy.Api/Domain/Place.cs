@@ -17,6 +17,7 @@ public sealed class Place
 
     public string NameCs { get; set; } = string.Empty;
     public string NameEn { get; set; } = string.Empty;
+    public string? NameDe { get; set; }
     public string SummaryCs { get; set; } = string.Empty;
     public string SummaryEn { get; set; } = string.Empty;
     public string HistoryCs { get; set; } = string.Empty;
@@ -27,12 +28,19 @@ public sealed class Place
     public int? ElevationM { get; set; }
     public string? HistoricalEra { get; set; }
     public int? YearFounded { get; set; }
+    public int? YearDissolved { get; set; }
     public string RegionArea { get; set; } = "Šumava";
+    public string? Municipality { get; set; }
 
     public string? WikidataQid { get; set; }
+    public string? NpuId { get; set; }
+    public string? WikipediaCsUrl { get; set; }
+    public string? WikipediaEnUrl { get; set; }
     public string? OsmId { get; set; }
+    public string? Subcategory { get; set; }
     public string? WebsiteUrl { get; set; }
     public string? OpeningHours { get; set; }
+    public string? Phone { get; set; }
     public string[] ProductsCs { get; set; } = [];
     public string[] ProductsEn { get; set; } = [];
 

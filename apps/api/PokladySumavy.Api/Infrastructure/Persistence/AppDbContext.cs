@@ -20,11 +20,17 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             entity.HasIndex(p => p.SlugEn).IsUnique();
             entity.HasIndex(p => p.Category);
             entity.HasIndex(p => p.Kind);
+            entity.HasIndex(p => p.WikidataQid);
+            entity.HasIndex(p => p.Municipality);
+            entity.HasIndex(p => p.NpuId);
             entity.Property(p => p.SlugCs).HasMaxLength(160);
             entity.Property(p => p.SlugEn).HasMaxLength(160);
             entity.Property(p => p.Category).HasMaxLength(64);
             entity.Property(p => p.NameCs).HasMaxLength(200);
             entity.Property(p => p.NameEn).HasMaxLength(200);
+            entity.Property(p => p.NameDe).HasMaxLength(200);
+            entity.Property(p => p.Municipality).HasMaxLength(160);
+            entity.Property(p => p.NpuId).HasMaxLength(64);
         });
 
         modelBuilder.Entity<UserFavorite>(entity =>

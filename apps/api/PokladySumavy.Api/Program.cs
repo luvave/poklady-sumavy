@@ -109,6 +109,10 @@ if (useDevHeaderAuth)
 }
 
 builder.Services.AddAuthorization();
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+});
 
 var corsConfig = builder.Configuration.GetSection(CorsOptions.SectionName).Get<CorsOptions>() ?? new CorsOptions();
 var corsEnvOverride = builder.Configuration["CORS_ALLOWED_ORIGINS"];
@@ -134,6 +138,7 @@ builder.Services.AddCors(options =>
 var app = builder.Build();
 
 app.UseExceptionHandler();
+app.UseResponseCompression();
 app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -150,11 +155,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.EnsureCreatedAsync();
-    if (!await db.Places.AnyAsync())
-    {
-        db.Places.AddRange(SumavaSeedData.GetSeedPlaces());
-        await db.SaveChangesAsync();
-    }
+    await KnowledgeGraphLoader.SeedAllAsync(db, app.Environment.ContentRootPath);
 }
 
 await app.RunAsync();

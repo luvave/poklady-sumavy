@@ -2,158 +2,164 @@
 
 import {
   AppAnchor,
-  AppBox,
   AppBurger,
+  AppButton,
   AppContainer,
   AppDivider,
   AppDrawer,
   AppGroup,
-  AppNavLink,
   AppStack,
   AppText,
-  useUiDisclosure,
 } from "@poklady/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
-import { AppAuthControls } from "@/lib/auth";
-import { getMessages, type Locale } from "@/lib/i18n";
+import { type ReactNode, useState } from "react";
 import { CookieBanner } from "@/features/legal/cookie-banner";
+import type { Locale } from "@/lib/i18n";
 
-export function SiteShell({ locale, children }: { locale: Locale; children: ReactNode }) {
-  const [opened, { toggle, close }] = useUiDisclosure(false);
+interface SiteShellProps {
+  locale: Locale;
+  children: ReactNode;
+}
+
+export function SiteShell({ locale, children }: SiteShellProps) {
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const pathname = usePathname() ?? `/${locale}`;
-  const t = getMessages(locale);
-
   const otherLocale: Locale = locale === "cs" ? "en" : "cs";
   const switchedPath = pathname.replace(/^\/(cs|en)/, `/${otherLocale}`);
 
   const navItems = [
-    { href: `/${locale}`, label: t.nav.home },
-    { href: `/${locale}/explore`, label: t.nav.explore },
-    { href: `/${locale}/play`, label: t.nav.play },
-    { href: `/${locale}/passport`, label: t.nav.passport },
-    { href: `/${locale}/about`, label: t.nav.about },
-    { href: `/${locale}/architecture`, label: t.nav.architecture },
+    { href: `/${locale}`, label: locale === "cs" ? "Sémantický atlas" : "Semantic Atlas" },
+    {
+      href: `/${locale}/categories/${locale === "cs" ? "zanikle-obce" : "vanished-villages"}`,
+      label: locale === "cs" ? "Zaniklé obce" : "Vanished Villages",
+    },
+    {
+      href: `/${locale}/explore`,
+      label: locale === "cs" ? "Katalog & výrobci" : "Catalog & Producers",
+    },
+    { href: `/${locale}/architecture`, label: locale === "cs" ? "Architektura" : "Architecture" },
+    { href: `/${locale}/legal`, label: locale === "cs" ? "Licence" : "Legal" },
   ];
 
   return (
-    <AppBox
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        flexDirection: "column",
-        background: "#faf8f4",
-      }}
-    >
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       <header
         style={{
           position: "sticky",
           top: 0,
-          zIndex: 100,
-          background: "rgba(250, 248, 244, 0.94)",
-          backdropFilter: "blur(8px)",
-          borderBottom: "1px solid #e2e8e3",
+          zIndex: 40,
+          background: "rgba(255, 255, 255, 0.94)",
+          backdropFilter: "blur(10px)",
+          borderBottom: "1px solid #e2ebe5",
         }}
       >
-        <AppContainer size="lg" py="sm">
-          <AppGroup justify="space-between" wrap="nowrap">
-            <AppGroup gap="sm">
-              <AppBurger
-                opened={opened}
-                onClick={toggle}
-                hiddenFrom="md"
-                size="sm"
-                aria-label="Menu"
-              />
-              <Link
-                href={`/${locale}`}
-                style={{ textDecoration: "none", color: "#1e5233", fontWeight: 800, fontSize: 19 }}
-              >
-                {t.brand}
-              </Link>
-            </AppGroup>
+        <AppContainer size="xl" py={12}>
+          <AppGroup justify="space-between" align="center" wrap="nowrap">
+            <Link
+              href={`/${locale}`}
+              style={{
+                textDecoration: "none",
+                color: "#1e5233",
+                fontWeight: 800,
+                fontSize: 19,
+                letterSpacing: "-0.02em",
+                fontFamily: "var(--font-fraunces), Georgia, serif",
+              }}
+            >
+              Poklady Šumavy
+            </Link>
 
             <AppGroup gap="md" visibleFrom="md">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  style={{
-                    textDecoration: "none",
-                    color: pathname === item.href ? "#1e5233" : "#334155",
-                    fontWeight: pathname === item.href ? 700 : 500,
-                    fontSize: 14,
-                  }}
-                >
-                  {item.label}
-                </Link>
-              ))}
+              {navItems.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    style={{
+                      textDecoration: "none",
+                      fontSize: 14,
+                      fontWeight: isActive ? 700 : 500,
+                      color: isActive ? "#1e5233" : "#3a4f42",
+                    }}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
             </AppGroup>
 
             <AppGroup gap="xs">
-              <Link
-                href={switchedPath}
-                style={{
-                  textDecoration: "none",
-                  border: "1px solid #cbd5e1",
-                  borderRadius: 8,
-                  padding: "4px 10px",
-                  fontSize: 12,
-                  fontWeight: 700,
-                  color: "#1e5233",
-                }}
-              >
-                {otherLocale.toUpperCase()}
+              <Link href={switchedPath} style={{ textDecoration: "none" }}>
+                <AppButton size="xs" variant="light" color="spruce">
+                  {otherLocale.toUpperCase()}
+                </AppButton>
               </Link>
-              <AppAuthControls signInLabel={locale === "cs" ? "Přihlásit se" : "Sign in"} />
+              <AppBurger
+                opened={drawerOpen}
+                onClick={() => setDrawerOpen((o) => !o)}
+                hiddenFrom="md"
+                size="sm"
+                aria-label="Toggle navigation"
+              />
             </AppGroup>
           </AppGroup>
         </AppContainer>
       </header>
 
-      <AppDrawer opened={opened} onClose={close} title={t.brand} size="xs">
-        <AppStack gap="xs">
+      <AppDrawer
+        opened={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        title="Poklady Šumavy"
+        size="xs"
+      >
+        <AppStack gap="sm">
           {navItems.map((item) => (
-            <AppNavLink
+            <Link
               key={item.href}
-              component={Link}
               href={item.href}
-              label={item.label}
-              active={pathname === item.href}
-              onClick={close}
-            />
+              onClick={() => setDrawerOpen(false)}
+              style={{ textDecoration: "none", color: "#1e5233", fontWeight: 600, fontSize: 16 }}
+            >
+              {item.label}
+            </Link>
           ))}
         </AppStack>
       </AppDrawer>
 
       <main style={{ flex: 1 }}>{children}</main>
 
-      <footer style={{ background: "#14291d", color: "#dbe6df", marginTop: 48 }}>
-        <AppContainer size="lg" py="xl">
-          <AppStack gap="xs">
-            <AppGroup justify="space-between" wrap="wrap">
-              <AppText size="sm" fw={600}>
-                {t.footer.rights}
-              </AppText>
-              <AppGroup gap="md">
-                <AppAnchor component={Link} href={`/${locale}/legal`} size="sm" c="gray.3">
-                  {t.nav.legal}
-                </AppAnchor>
-                <AppAnchor component={Link} href={`/${locale}/architecture`} size="sm" c="gray.3">
-                  {t.nav.architecture}
-                </AppAnchor>
-              </AppGroup>
-            </AppGroup>
-            <AppDivider color="rgba(255,255,255,0.12)" />
-            <AppText size="xs" c="gray.4">
-              {t.footer.dataSources}
+      <footer
+        style={{
+          background: "#f7faf8",
+          borderTop: "1px solid #e2ebe5",
+          padding: "20px 0",
+        }}
+      >
+        <AppContainer size="xl">
+          <AppGroup justify="space-between" align="center" wrap="wrap" gap="sm">
+            <AppText size="xs" c="dimmed">
+              Poklady Šumavy · Data: Wikidata (CC0) · OpenStreetMap (ODbL) · CENIA &amp; ČÚZK
+              (historické mapy &amp; Lidar) · Open-Meteo (CC BY 4.0)
             </AppText>
-          </AppStack>
+            <AppGroup gap="md">
+              <AppAnchor component={Link} href={`/${locale}/architecture`} size="xs">
+                {locale === "cs" ? "Architektura" : "Architecture"}
+              </AppAnchor>
+              <AppAnchor component={Link} href={`/${locale}/legal`} size="xs">
+                {locale === "cs" ? "Licence & GDPR" : "Licenses & GDPR"}
+              </AppAnchor>
+            </AppGroup>
+          </AppGroup>
+          <AppDivider my={8} opacity={0.4} />
+          <AppText size="xs" c="dimmed">
+            .NET 11 + PostgreSQL · Next.js 16 + React 19 + Mantine 9 + MapLibre GL WebGL
+          </AppText>
         </AppContainer>
       </footer>
 
       <CookieBanner locale={locale} />
-    </AppBox>
+    </div>
   );
 }
