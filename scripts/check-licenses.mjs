@@ -40,7 +40,7 @@ function isAllowedExpression(expr) {
 }
 
 try {
-  const output = execSync("pnpm licenses list --json --prod", {
+  const output = execSync("pnpm licenses list --recursive --json --prod", {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "pipe"],
   });
