@@ -62,6 +62,7 @@ function attachEntityLayers(
     filter: ["has", "point_count"],
     layout: {
       "text-field": "{point_count_abbreviated}",
+      "text-font": ["Noto Sans Regular"],
       "text-size": 12,
     },
     paint: {
