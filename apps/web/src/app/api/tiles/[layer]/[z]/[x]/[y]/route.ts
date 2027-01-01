@@ -72,19 +72,18 @@ function wgs84ToEpsg5514(latDeg: number, lonDeg: number): [number, number] {
   const u0 = Math.asin(Math.sin(phi0) / alpha);
   const g = Math.pow((1 + e * Math.sin(phi0)) / (1 - e * Math.sin(phi0)), (alpha * e) / 2);
   const k =
-    Math.tan(u0 / 2 + Math.PI / 4) / (Math.pow(Math.tan(phi0 / 2 + Math.PI / 4), alpha) * g);
+    (Math.tan(u0 / 2 + Math.PI / 4) * g) / Math.pow(Math.tan(phi0 / 2 + Math.PI / 4), alpha);
 
   const sinLat = Math.sin(latB);
   const t = Math.pow((1 + e * sinLat) / (1 - e * sinLat), (alpha * e) / 2);
   const u =
     2 * (Math.atan((k * Math.pow(Math.tan(latB / 2 + Math.PI / 4), alpha)) / t) - Math.PI / 4);
-  // Ferro meridian is 17°40' W of Greenwich
-  const dv = alpha * (lonB + (17 + 40 / 60) * d2r);
+  // Central meridian of Křovák oblique cone is 42°30' E of Ferro = 24°50' E of Greenwich
+  const dv = alpha * ((24 + 50 / 60) * d2r - lonB);
 
   const uq = (59 + 42 / 60 + 42.6969 / 3600) * d2r;
-  const vq = (42 + 31 / 60 + 31.41725 / 3600) * d2r;
-  const s = Math.asin(Math.cos(uq) * Math.sin(u) + Math.sin(uq) * Math.cos(u) * Math.cos(vq - dv));
-  const d = Math.asin((Math.cos(u) * Math.sin(vq - dv)) / Math.cos(s));
+  const s = Math.asin(Math.sin(uq) * Math.sin(u) + Math.cos(uq) * Math.cos(u) * Math.cos(dv));
+  const d = Math.asin((Math.cos(u) * Math.sin(dv)) / Math.cos(s));
 
   const nCone = Math.sin(78.5 * d2r);
   const r0 = (0.9999 * (aB * Math.sqrt(1 - e2B))) / (1 - e2B * Math.pow(Math.sin(phi0), 2));

@@ -6,7 +6,6 @@ import {
   AppCard,
   AppContainer,
   AppDivider,
-  AppGrid,
   AppGroup,
   AppImage,
   AppSimpleGrid,
@@ -226,8 +225,15 @@ export default async function PlaceDetailPage({
         </section>
 
         {/* Story + Photo + Weather + Semantic Sources */}
-        <AppGrid>
-          <AppGrid.Col span={{ base: 12, md: 8 }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+            gap: 24,
+            alignItems: "start",
+          }}
+        >
+          <div>
             <AppStack gap="lg">
               {place.media.imageUrl && (
                 <div>
@@ -319,10 +325,10 @@ export default async function PlaceDetailPage({
                 </AppCard>
               )}
             </AppStack>
-          </AppGrid.Col>
+          </div>
 
           {/* Right Sidebar: Live Weather + Linked Open Data Passport + Producer Info */}
-          <AppGrid.Col span={{ base: 12, md: 4 }}>
+          <div>
             <AppStack gap="md">
               {/* Live Mountain Weather */}
               <AppCard p="lg" style={{ background: "#f4f9f5" }}>
@@ -459,8 +465,8 @@ export default async function PlaceDetailPage({
                 </AppStack>
               </AppCard>
             </AppStack>
-          </AppGrid.Col>
-        </AppGrid>
+          </div>
+        </div>
 
         {/* SECTION #3: Nearby Local Šumava Producers (from 460+ OSM points) */}
         {place.nearbyProducers.length > 0 && (
