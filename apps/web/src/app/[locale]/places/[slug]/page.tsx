@@ -31,7 +31,7 @@ async function fetchPlace(slug: string): Promise<PlaceDetailDto | null> {
         const lon = place.longitude.toFixed(2);
         const res = await fetch(
           `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,weather_code&timezone=Europe%2FPrague`,
-          { next: { revalidate: 1800 } },
+          { next: { revalidate: 1800 }, signal: AbortSignal.timeout(3000) },
         );
         if (res.ok) {
           const json = (await res.json()) as {
