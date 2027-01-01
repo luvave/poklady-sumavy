@@ -5,4 +5,5 @@ dist/
 bin/
 obj/
 pnpm-lock.yaml
+apps/web/public/maplibre-gl-worker.mjs
 packages/api-client/src/generated/

@@ -24,7 +24,34 @@ export const revalidate = 300;
 
 async function fetchPlace(slug: string): Promise<PlaceDetailDto | null> {
   try {
-    return await getServerApiClient().getPlaceBySlug(slug);
+    const place = await getServerApiClient().getPlaceBySlug(slug);
+    if (!place.weather) {
+      try {
+        const lat = place.latitude.toFixed(2);
+        const lon = place.longitude.toFixed(2);
+        const res = await fetch(
+          `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,weather_code&timezone=Europe%2FPrague`,
+          { next: { revalidate: 1800 } },
+        );
+        if (res.ok) {
+          const json = (await res.json()) as {
+            current?: { temperature_2m: number; wind_speed_10m: number; weather_code: number };
+          };
+          if (json.current) {
+            place.weather = {
+              temperatureC: json.current.temperature_2m,
+              windSpeedKmh: json.current.wind_speed_10m,
+              weatherCode: json.current.weather_code,
+              attribution: "Weather data by Open-Meteo.com (CC BY 4.0)",
+              attributionUrl: "https://open-meteo.com/",
+            };
+          }
+        }
+      } catch {
+        // Keep null weather fallback if Open-Meteo is unreachable
+      }
+    }
+    return place;
   } catch {
     return null;
   }
