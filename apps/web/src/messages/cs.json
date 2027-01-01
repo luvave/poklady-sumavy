@@ -1,0 +1,104 @@
+{
+  "brand": "Poklady Šumavy",
+  "tagline": "Interaktivní průvodce šumavskou přírodou, historií a poctivými lokálními farmami",
+  "nav": {
+    "home": "Domů",
+    "explore": "Mapa a místa",
+    "play": "Kde na Šumavě?",
+    "passport": "Šumavský pas",
+    "about": "O mně",
+    "architecture": "Architektura",
+    "legal": "Licence & GDPR"
+  },
+  "hero": {
+    "badge": "Šumava • Historie • Lokální farmy",
+    "title": "Objevte skryté poklady Šumavy a poctivé lokální farmy",
+    "subtitle": "Ledovcová jezera, zaniklé obce, královské hrady a rodinné sýrárny, pekárny i řemeslníci do 10 km od vašeho výletu.",
+    "ctaExplore": "Otevřít mapu Šumavy",
+    "ctaPlay": "Zahrát denní hru"
+  },
+  "home": {
+    "categoriesTitle": "Objevujte podle kategorií",
+    "featuredAttractions": "Vybrané šumavské poklady",
+    "featuredFarms": "Lokální farmy, jídlo a řemesla",
+    "placesCount": "míst",
+    "viewAll": "Zobrazit vše"
+  },
+  "explore": {
+    "title": "Interaktivní mapa a katalog Šumavy",
+    "subtitle": "Filtrujte turistické cíle i okolní farmy. Klikněte na špendlík nebo řádek tabulky pro rychlý detail.",
+    "searchPlaceholder": "Hledat místo, obec, farmu nebo produkt...",
+    "all": "Vše",
+    "attractions": "Atrakce & historie",
+    "farms": "Farmy & jídlo",
+    "crafts": "Regionální řemesla",
+    "mapView": "Mapa",
+    "tableView": "Tabulka (TanStack)",
+    "openDetail": "Otevřít plný detail",
+    "openMapyCz": "Otevřít na Mapy.cz",
+    "elevation": "Nadmořská výška",
+    "region": "Oblast",
+    "kind": "Typ",
+    "name": "Název"
+  },
+  "detail": {
+    "historyTitle": "Příběh a historie",
+    "productsTitle": "Lokální produkty a nabídka",
+    "nearbyFarmsTitle": "Lokální farmy a řemesla do 10 km",
+    "noNearbyFarms": "V bezprostředním okruhu 10 km zatím není evidován žádný producent.",
+    "weatherTitle": "Aktuální počasí na místě",
+    "temperature": "Teplota",
+    "wind": "Vítr",
+    "openMapyCz": "Trasa na Mapy.cz (zdarma)",
+    "visitWebsite": "Web výrobce",
+    "wikidataLink": "Záznam na Wikidata",
+    "addFavorite": "Uložit do oblíbených",
+    "removeFavorite": "Odebrat z oblíbených",
+    "checkIn": "Zapsat návštěvu do pasu",
+    "signInToSave": "Přihlaste se pro ukládání oblíbených",
+    "photoAttribution": "Foto",
+    "openingHours": "Otevírací doba",
+    "distance": "km vzdušnou čarou"
+  },
+  "game": {
+    "title": "Kde na Šumavě?",
+    "subtitle": "Denní 5kolová hra nad reálnými fotkami ze Šumavy. Klikněte na mapu co nejblíže místu na fotografii.",
+    "round": "Kolo",
+    "score": "Skóre",
+    "hint": "Nápověda",
+    "clickMapHint": "Kliknutím na mapu umístěte svůj tip a poté potvrďte.",
+    "submitGuess": "Potvrdit tip",
+    "nextRound": "Další kolo",
+    "playAgain": "Zobrazit výsledek",
+    "distanceAway": "Vzdálenost od cíle",
+    "roundPoints": "Získané body",
+    "finishedTitle": "Denní výzva dokončena!",
+    "finishedSubtitle": "Skvělá práce — prozkoumejte detaily míst nebo si uložte tipy na víkendový výlet."
+  },
+  "passport": {
+    "title": "Šumavský pas & oblíbené",
+    "subtitle": "Sledujte navštívená místa, oblíbené farmy, šumavské výzvy a svá GDPR nastavení.",
+    "signInRequired": "Pro přístup k Šumavskému pasu, ukládání oblíbených a check-inům se prosím přihlaste.",
+    "challengesTitle": "Šumavské výzvy",
+    "favoritesTitle": "Oblíbená místa a farmy",
+    "checkInsTitle": "Zapsané návštěvy",
+    "gdprTitle": "Soukromí, souhlasy a GDPR",
+    "consentSaved": "Souhlas uložen",
+    "acceptTerms": "Souhlasím s Podmínkami užití a Zásadami ochrany osobních údajů (v1.0)",
+    "saveConsent": "Uložit souhlas",
+    "exportData": "Exportovat má data (JSON)",
+    "deleteAccount": "Smazat má data z aplikace",
+    "emptyFavorites": "Zatím nemáte žádná oblíbená místa. Přidejte si je z detailu místa nebo mapy.",
+    "emptyCheckIns": "Zatím nemáte zapsanou žádnou návštěvu."
+  },
+  "cookies": {
+    "title": "Soukromí a cookies",
+    "description": "Používáme nezbytné cookies pro přihlášení a jazyk. Volitelnou anonymní analytiku zapínáme jen s vaším souhlasem.",
+    "essentialOnly": "Jen nezbytné",
+    "acceptAll": "Přijmout vše"
+  },
+  "footer": {
+    "rights": "Poklady Šumavy — portfolio & otevřený průvodce Šumavou.",
+    "dataSources": "Data: OpenStreetMap (ODbL), Wikidata (CC0), Wikimedia Commons (CC BY-SA), Open-Meteo (CC BY 4.0)."
+  }
+}

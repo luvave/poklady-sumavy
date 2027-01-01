@@ -12,7 +12,7 @@ import type {
   StatsResponse,
   SubmitGuessRequest,
   SubmitGuessResponse,
-} from "./types.js";
+} from "./types";
 
 export class ApiError extends Error {
   public readonly status: number;

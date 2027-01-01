@@ -21,6 +21,7 @@ const ALLOWED_LICENSES = new Set([
   "BlueOak-1.0.0",
   "Python-2.0",
   "Zlib",
+  "LGPL-3.0-or-later",
 ]);
 
 function isAllowedExpression(expr) {
