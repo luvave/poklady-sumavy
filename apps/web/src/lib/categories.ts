@@ -265,10 +265,8 @@ export function localizeOpeningHours(raw: string, locale: Locale): string {
 
 export function localizeProducerText(raw: string, locale: Locale): string {
   if (!raw || locale !== "cs") return raw;
-  let result = localizeOpeningHours(raw, "cs");
-  result = result.replace(/\(([a-z_]+)\)/gi, (match, tag: string) => {
+  return raw.replace(/\(([a-z_]+)\)/gi, (match, tag: string) => {
     const mapped = OSM_TAG_CS[tag.toLowerCase()];
     return mapped ? `(${mapped})` : match;
   });
-  return result;
 }

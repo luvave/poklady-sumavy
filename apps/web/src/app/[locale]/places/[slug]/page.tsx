@@ -390,10 +390,15 @@ export default async function PlaceDetailPage({
                       </AppAnchor>
                     ) : (
                       <AppText size="sm" fw={600} style={{ textAlign: "right" }}>
-                        {localizeProducerText(
-                          locale === "cs" ? fact.valueCs : fact.valueEn,
-                          locale,
-                        )}
+                        {fact.labelEn === "Opening hours"
+                          ? localizeOpeningHours(
+                              locale === "cs" ? fact.valueCs : fact.valueEn,
+                              locale,
+                            )
+                          : localizeProducerText(
+                              locale === "cs" ? fact.valueCs : fact.valueEn,
+                              locale,
+                            )}
                       </AppText>
                     )}
                   </div>
