@@ -34,6 +34,12 @@ export function PlaceCard({ place, locale }: { place: PlaceSummaryDto; locale: L
                 />
               </div>
             ) : null}
+            {place.media.imageUrl && place.media.author ? (
+              <AppText size="xs" c="dimmed" mb={6} lineClamp={1}>
+                {place.media.author}
+                {place.media.license ? ` (${place.media.license})` : ""}
+              </AppText>
+            ) : null}
 
             <AppGroup justify="space-between" mb={6}>
               <AppBadge color={catMeta.color} variant="light" size="sm">

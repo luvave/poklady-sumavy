@@ -100,8 +100,7 @@ function relationBadgeLabel(type: string, locale: Locale): string {
 
 function isCuratedCredit(author: string): boolean {
   if (!author) return false;
-  const lower = author.toLowerCase();
-  return !lower.includes("wikimedia commons") && !lower.includes("see wikimedia");
+  return !author.toLowerCase().includes("see wikimedia");
 }
 
 export default async function PlaceDetailPage({
