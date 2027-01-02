@@ -1,0 +1,6 @@
+pnpm exec lint-staged
+
+STAGED_CS=$(git diff --cached --name-only --diff-filter=ACM | grep -E '\.cs$' || true)
+if [ -n "$STAGED_CS" ] && command -v dotnet >/dev/null 2>&1 && [ -f "apps/api/PokladySumavy.sln" ]; then
+  dotnet format apps/api/PokladySumavy.sln --verify-no-changes --verbosity minimal
+fi

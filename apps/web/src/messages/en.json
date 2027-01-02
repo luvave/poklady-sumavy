@@ -1,0 +1,104 @@
+{
+  "brand": "Poklady Šumavy",
+  "tagline": "Interactive bilingual guide to Šumava nature, history, and local farms",
+  "nav": {
+    "home": "Home",
+    "explore": "Map & Places",
+    "play": "Where in Šumava?",
+    "passport": "Passport",
+    "about": "About",
+    "architecture": "Architecture",
+    "legal": "Licenses & GDPR"
+  },
+  "hero": {
+    "badge": "Šumava • History • Local Farms",
+    "title": "Discover hidden Šumava treasures and authentic local farms",
+    "subtitle": "Glacial lakes, vanished villages, royal castles, and family creameries, bakeries, and craft studios within 10 km of your hike.",
+    "ctaExplore": "Open Šumava Map",
+    "ctaPlay": "Play Daily Challenge"
+  },
+  "home": {
+    "categoriesTitle": "Explore by Category",
+    "featuredAttractions": "Featured Šumava Treasures",
+    "featuredFarms": "Local Farms, Food & Crafts",
+    "placesCount": "places",
+    "viewAll": "View all"
+  },
+  "explore": {
+    "title": "Local Products & Producers of Šumava",
+    "subtitle": "Regional farms, dairies, bakeries, craft breweries, artisans, and places from OpenStreetMap and Wikidata.",
+    "searchPlaceholder": "Search farm, dairy, bakery, village, or local product...",
+    "all": "All",
+    "attractions": "Attractions & History",
+    "farms": "Farms & Food",
+    "crafts": "Regional Crafts",
+    "mapView": "Map",
+    "tableView": "Table",
+    "openDetail": "Open full page",
+    "openMapyCz": "Open on Mapy.cz",
+    "elevation": "Elevation",
+    "region": "Area",
+    "kind": "Type",
+    "name": "Name"
+  },
+  "detail": {
+    "historyTitle": "Story & History",
+    "productsTitle": "Local Products & Offerings",
+    "nearbyFarmsTitle": "Local Farms & Crafts within 10 km",
+    "noNearbyFarms": "No local producers recorded within 10 km yet.",
+    "weatherTitle": "Live Weather at Location",
+    "temperature": "Temperature",
+    "wind": "Wind",
+    "openMapyCz": "Directions on Mapy.cz (free)",
+    "visitWebsite": "Producer website",
+    "wikidataLink": "View on Wikidata",
+    "addFavorite": "Save to Favorites",
+    "removeFavorite": "Remove Favorite",
+    "checkIn": "Log Visit in Passport",
+    "signInToSave": "Sign in to save favorites",
+    "photoAttribution": "Photo",
+    "openingHours": "Opening hours",
+    "distance": "km away"
+  },
+  "game": {
+    "title": "Where in Šumava?",
+    "subtitle": "Daily 5-round guessing game over real Šumava photos. Drop a pin on the map as close as possible.",
+    "round": "Round",
+    "score": "Score",
+    "hint": "Hint",
+    "clickMapHint": "Click anywhere on the map to place your pin, then confirm.",
+    "submitGuess": "Submit Guess",
+    "nextRound": "Next Round",
+    "playAgain": "See Summary",
+    "distanceAway": "Distance from target",
+    "roundPoints": "Points earned",
+    "finishedTitle": "Daily Challenge Complete!",
+    "finishedSubtitle": "Great run — explore place pages or save spots for your next Šumava weekend."
+  },
+  "passport": {
+    "title": "Šumava Passport & Favorites",
+    "subtitle": "Track visited landmarks, favorite farms, regional challenges, and your GDPR privacy settings.",
+    "signInRequired": "Please sign in to access your Šumava Passport, favorites, and check-ins.",
+    "challengesTitle": "Šumava Challenges",
+    "favoritesTitle": "Favorite Places & Farms",
+    "checkInsTitle": "Logged Visits",
+    "gdprTitle": "Privacy, Consent & GDPR",
+    "consentSaved": "Consent recorded",
+    "acceptTerms": "I accept the Terms of Use and Privacy Policy (v1.0)",
+    "saveConsent": "Save Consent",
+    "exportData": "Export My Data (JSON)",
+    "deleteAccount": "Erase My App Data",
+    "emptyFavorites": "You have no saved favorites yet. Save any place from the map or detail page.",
+    "emptyCheckIns": "You have not logged any visits yet."
+  },
+  "cookies": {
+    "title": "Privacy & Cookies",
+    "description": "We use essential cookies for sign-in and language preferences. Optional anonymous analytics are disabled unless you opt in.",
+    "essentialOnly": "Essential only",
+    "acceptAll": "Accept all"
+  },
+  "footer": {
+    "rights": "Poklady Šumavy — production portfolio & open Šumava guide.",
+    "dataSources": "Data: OpenStreetMap (ODbL), Wikidata (CC0), Wikimedia Commons (CC BY-SA), Open-Meteo (CC BY 4.0)."
+  }
+}

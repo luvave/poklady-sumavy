@@ -1,0 +1,14 @@
+name: Midnight Knowledge Graph Sync
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+jobs:
+  ping-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wake Render API for scheduled midnight sync
+        run: |
+          curl -fsS --max-time 60 https://poklady-sumavy-api.onrender.com/api/v1/stats

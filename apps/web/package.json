@@ -1,0 +1,36 @@
+{
+  "name": "@poklady/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@clerk/nextjs": "^6.19.2",
+    "@poklady/api-client": "workspace:*",
+    "@poklady/ui": "workspace:*",
+    "@tanstack/react-query": "^5.109.0",
+    "maplibre-gl": "^6.23.1",
+    "next": "^16.5.3",
+    "posthog-js": "^1.469.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@poklady/config": "workspace:*",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "eslint": "^9.24.0",
+    "postcss": "^8.5.3",
+    "postcss-preset-mantine": "^1.17.0",
+    "postcss-simple-vars": "^7.0.1",
+    "typescript": "^5.8.2"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "poklady-sumavy",
+  "private": true,
+  "packageManager": "pnpm@12.21.0",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write \"**/*.{ts,tsx,js,mjs,cjs,json,md,yml,yaml,css}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,mjs,cjs,json,md,yml,yaml,css}\"",
+    "dotnet:format": "dotnet format apps/api/PokladySumavy.sln",
+    "dotnet:format:check": "dotnet format apps/api/PokladySumavy.sln --verify-no-changes",
+    "dotnet:test": "dotnet test apps/api/PokladySumavy.sln --configuration Release",
+    "licenses:check": "node scripts/check-licenses.mjs",
+    "gen:api": "pnpm --filter @poklady/api-client generate",
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs}": [
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml,css}": [
+      "prettier --write"
+    ]
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.8.0",
+    "@commitlint/config-conventional": "^19.8.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.5.0",
+    "prettier": "^3.5.3",
+    "turbo": "^2.11.19",
+    "typescript": "^5.8.2"
+  }
+}

@@ -1,0 +1,102 @@
+html {
+  scrollbar-gutter: stable;
+}
+
+.poklady-nav-link {
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    transform 120ms ease;
+}
+
+.poklady-nav-link:hover {
+  background-color: #e6f2ea !important;
+  color: #143d24 !important;
+}
+
+.poklady-hover-card {
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+}
+
+.poklady-hover-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(18, 46, 30, 0.1);
+  border-color: #8cc0a4 !important;
+}
+
+.poklady-hover-chip {
+  transition:
+    transform 130ms ease,
+    filter 130ms ease,
+    box-shadow 130ms ease,
+    border-color 130ms ease;
+}
+
+.poklady-hover-chip:hover {
+  transform: translateY(-1px);
+  filter: brightness(0.95);
+  box-shadow: 0 4px 12px rgba(18, 46, 30, 0.14);
+}
+
+/* Universal tactile hover feedback on all interactive elements */
+button:not(:disabled),
+a[href],
+[role="button"],
+select {
+  cursor: pointer;
+  transition:
+    transform 130ms ease,
+    filter 130ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    opacity 130ms ease;
+}
+
+button:not(:disabled):hover,
+[role="button"]:hover {
+  filter: brightness(0.95);
+}
+
+a[href]:hover {
+  opacity: 0.9;
+}
+
+select:hover {
+  border-color: #1e5233 !important;
+  background-color: #f4faf6 !important;
+}
+
+.mantine-Button-root:not(:disabled):hover {
+  transform: translateY(-1px);
+  filter: brightness(0.95);
+  box-shadow: 0 4px 12px rgba(18, 46, 30, 0.12);
+}
+
+svg g[role="button"]:hover {
+  filter: drop-shadow(0 4px 10px rgba(18, 46, 30, 0.22));
+}
+
+@keyframes poklady-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.poklady-img-skeleton {
+  background: linear-gradient(90deg, #e8f0eb 25%, #f4f8f5 50%, #e8f0eb 75%);
+  background-size: 200% 100%;
+  animation: poklady-shimmer 1.35s ease-in-out infinite;
+}
