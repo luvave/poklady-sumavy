@@ -466,11 +466,7 @@ export function AtlasExplorer({ locale, initialGeoJson }: AtlasExplorerProps) {
                   )}
                   {selected.year && (
                     <AppBadge variant="outline" color="red" size="sm">
-                      {selectedMeta.id === "vanished-villages"
-                        ? locale === "cs"
-                          ? `Zánik ${selected.year}`
-                          : `Dissolved ${selected.year}`
-                        : selected.year}
+                      {selected.year}
                     </AppBadge>
                   )}
                   {selected.elevationM && (
