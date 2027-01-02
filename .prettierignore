@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.turbo/
+dist/
+bin/
+obj/
+pnpm-lock.yaml
+apps/web/public/maplibre-gl-worker.mjs
+apps/api/PokladySumavy.Api/Infrastructure/Persistence/Data/
+packages/api-client/src/generated/

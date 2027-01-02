@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: poklady-sumavy-api
+    runtime: docker
+    dockerfilePath: ./apps/api/PokladySumavy.Api/Dockerfile
+    dockerContext: ./apps/api
+    plan: free
+    region: frankfurt
+    healthCheckPath: /healthz
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: Auth__ClerkIssuer
+        sync: false
+      - key: Auth__ClerkJwksUri
+        sync: false
+      - key: Cors__AllowedOrigins
+        sync: false

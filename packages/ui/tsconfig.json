@@ -1,0 +1,4 @@
+{
+  "extends": "@poklady/config/tsconfig/react-library",
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
+}

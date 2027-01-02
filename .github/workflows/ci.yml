@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web-and-packages:
+    name: Web & Packages (Lint, Typecheck, License Audit, Build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check formatting
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Audit open-source licenses
+        run: pnpm licenses:check
+
+      - name: Build
+        run: pnpm build
+        env:
+          NEXT_PUBLIC_APP_URL: https://pokladysumavy.cz
+          NEXT_PUBLIC_API_URL: https://api.pokladysumavy.cz
+
+  dotnet-api:
+    name: .NET 11 API (Format, Build, Test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check if .NET solution exists
+        id: check_sln
+        run: |
+          if [ -f "apps/api/PokladySumavy.sln" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-dotnet@v4
+        if: steps.check_sln.outputs.exists == 'true'
+        with:
+          dotnet-version: "11.0.x"
+
+      - name: Restore .NET dependencies
+        if: steps.check_sln.outputs.exists == 'true'
+        run: dotnet restore apps/api/PokladySumavy.sln
+
+      - name: Verify C# formatting
+        if: steps.check_sln.outputs.exists == 'true'
+        run: dotnet format apps/api/PokladySumavy.sln --verify-no-changes --no-restore
+
+      - name: Build & test .NET API
+        if: steps.check_sln.outputs.exists == 'true'
+        run: dotnet test apps/api/PokladySumavy.sln --configuration Release --no-restore

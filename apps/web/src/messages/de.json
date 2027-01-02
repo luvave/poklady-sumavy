@@ -1,0 +1,104 @@
+{
+  "brand": "Poklady Šumavy",
+  "tagline": "Interaktiver semantischer Atlas des Böhmerwalds — Natur, Geschichte & regionale Höfe",
+  "nav": {
+    "home": "Startseite",
+    "explore": "Katalog & Betriebe",
+    "play": "Wo im Böhmerwald?",
+    "passport": "Reisepass",
+    "about": "Über das Projekt",
+    "architecture": "Architektur",
+    "legal": "Lizenzen & DSGVO"
+  },
+  "hero": {
+    "badge": "Böhmerwald • Geschichte • Regionale Betriebe",
+    "title": "Entdecke verborgene Schätze des Böhmerwalds und regionale Höfe",
+    "subtitle": "Gletscherseen, verschwundene Dörfer, Burgen sowie regionale Käsereien, Bäckereien und Handwerksbetriebe.",
+    "ctaExplore": "Böhmerwald-Atlas öffnen",
+    "ctaPlay": "Tages-Challenge spielen"
+  },
+  "home": {
+    "categoriesTitle": "Nach Kategorie entdecken",
+    "featuredAttractions": "Ausgewählte Schätze des Böhmerwalds",
+    "featuredFarms": "Regionale Höfe, Lebensmittel & Handwerk",
+    "placesCount": "Orte",
+    "viewAll": "Alle anzeigen"
+  },
+  "explore": {
+    "title": "Regionale Produkte & Betriebe im Böhmerwald",
+    "subtitle": "Regionale Bauernhöfe, Käsereien, Bäckereien, Brauereien, Handwerker und Orte aus OpenStreetMap und Wikidata.",
+    "searchPlaceholder": "Bauernhof, Käserei, Bäckerei, Ort oder Produkt suchen...",
+    "all": "Alle",
+    "attractions": "Sehenswürdigkeiten & Natur",
+    "farms": "Höfe & Lebensmittel",
+    "crafts": "Handwerk & Brauereien",
+    "mapView": "Karte",
+    "tableView": "Tabelle",
+    "openDetail": "Details öffnen",
+    "openMapyCz": "Auf Mapy.cz öffnen",
+    "elevation": "Höhe",
+    "region": "Gebiet",
+    "kind": "Typ",
+    "name": "Name"
+  },
+  "detail": {
+    "historyTitle": "Geschichte & Hintergrund",
+    "productsTitle": "Regionale Produkte & Angebot",
+    "nearbyFarmsTitle": "Regionale Höfe & Handwerk im Umkreis",
+    "noNearbyFarms": "In diesem Umkreis sind noch keine regionalen Betriebe erfasst.",
+    "weatherTitle": "Aktuelles Wetter vor Ort",
+    "temperature": "Temperatur",
+    "wind": "Wind",
+    "openMapyCz": "Navigation in Mapy.cz",
+    "visitWebsite": "Offizielle Website",
+    "wikidataLink": "Auf Wikidata ansehen",
+    "addFavorite": "Zu Favoriten hinzufügen",
+    "removeFavorite": "Aus Favoriten entfernen",
+    "checkIn": "Besuch im Pass erfassen",
+    "signInToSave": "Zum Speichern anmelden",
+    "photoAttribution": "Foto",
+    "openingHours": "Öffnungszeiten",
+    "distance": "km entfernt"
+  },
+  "game": {
+    "title": "Wo im Böhmerwald?",
+    "subtitle": "Tägliches 5-Runden-Ratespiel mit echten Fotos aus dem Böhmerwald.",
+    "round": "Runde",
+    "score": "Punkte",
+    "hint": "Hinweis",
+    "clickMapHint": "Klicke auf die Karte, um deinen Marker zu setzen, und bestätige.",
+    "submitGuess": "Tipp abgeben",
+    "nextRound": "Nächste Runde",
+    "playAgain": "Zusammenfassung",
+    "distanceAway": "Entfernung zum Ziel",
+    "roundPoints": "Erhaltene Punkte",
+    "finishedTitle": "Tages-Challenge abgeschlossen!",
+    "finishedSubtitle": "Starkes Ergebnis — entdecke weitere Orte im Böhmerwald."
+  },
+  "passport": {
+    "title": "Böhmerwald-Pass & Favoriten",
+    "subtitle": "Verwalte besuchte Orte, Lieblingshöfe und deine DSGVO-Datenschutzeinstellungen.",
+    "signInRequired": "Bitte melde dich an, um auf deinen Pass und Favoriten zuzugreifen.",
+    "challengesTitle": "Böhmerwald-Challenges",
+    "favoritesTitle": "Lieblingsorte & Höfe",
+    "checkInsTitle": "Erfasste Besuche",
+    "gdprTitle": "Datenschutz & DSGVO",
+    "consentSaved": "Einwilligung gespeichert",
+    "acceptTerms": "Ich akzeptiere die Nutzungsbedingungen und Datenschutzerklärung (v1.0)",
+    "saveConsent": "Einwilligung speichern",
+    "exportData": "Meine Daten exportieren (JSON)",
+    "deleteAccount": "Meine App-Daten löschen",
+    "emptyFavorites": "Noch keine Favoriten gespeichert.",
+    "emptyCheckIns": "Noch keine Besuche erfasst."
+  },
+  "cookies": {
+    "title": "Datenschutz & Cookies",
+    "description": "Wir verwenden notwendige Cookies für Anmeldung und Spracheinstellungen. Optionale Analytik ist deaktiviert.",
+    "essentialOnly": "Nur notwendige",
+    "acceptAll": "Alle akzeptieren"
+  },
+  "footer": {
+    "rights": "Poklady Šumavy — offener semantischer Atlas des Böhmerwalds.",
+    "dataSources": "Daten: OpenStreetMap (ODbL), Wikidata (CC0), Wikimedia Commons (CC BY-SA), Open-Meteo (CC BY 4.0)."
+  }
+}
