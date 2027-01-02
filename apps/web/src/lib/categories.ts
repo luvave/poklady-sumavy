@@ -206,3 +206,69 @@ export function getCategorySingularLabel(
   const meta = getCategoryMeta(rawCategory, kind);
   return locale === "cs" ? meta.singularCs : meta.singularEn;
 }
+
+const OSM_TAG_CS: Record<string, string> = {
+  butcher: "řeznictví",
+  bakery: "pekárna",
+  farm: "farma",
+  brewery: "pivovar",
+  cheese: "sýrárna",
+  dairy: "mlékárna",
+  greengrocer: "ovoce a zelenina",
+  beverages: "nápoje",
+  honey: "včelařství a med",
+  craft: "řemeslná dílna",
+  pottery: "keramika",
+  glass: "sklářství",
+  carpenter: "truhlářství",
+  blacksmith: "kovářství",
+  deli: "lahůdky",
+  confectionery: "cukrárna",
+  pastry: "cukrárna",
+  organic: "biopotraviny",
+  wine: "vinotéka",
+  coffee: "pražírna kávy",
+  tea: "čajovna",
+  seafood: "rybárna",
+  chocolate: "čokoládovna",
+  brewery_tap: "pivovarský výčep",
+};
+
+export function localizeOpeningHours(raw: string, locale: Locale): string {
+  if (!raw) return raw;
+  if (locale === "en") {
+    return raw
+      .replace(/\bMo\b/g, "Mon")
+      .replace(/\bTu\b/g, "Tue")
+      .replace(/\bWe\b/g, "Wed")
+      .replace(/\bTh\b/g, "Thu")
+      .replace(/\bFr\b/g, "Fri")
+      .replace(/\bSa\b/g, "Sat")
+      .replace(/\bSu\b/g, "Sun")
+      .replace(/\bPH\b/g, "Holidays");
+  }
+
+  return raw
+    .replace(/\bDaily\b/gi, "Denně")
+    .replace(/\bMo\b/g, "Po")
+    .replace(/\bTu\b/g, "Út")
+    .replace(/\bWe\b/g, "St")
+    .replace(/\bTh\b/g, "Čt")
+    .replace(/\bFr\b/g, "Pá")
+    .replace(/\bSa\b/g, "So")
+    .replace(/\bSu\b/g, "Ne")
+    .replace(/\bPH\b/g, "Svátky")
+    .replace(/\boff\b/gi, "zavřeno")
+    .replace(/\bclosed\b/gi, "zavřeno")
+    .replace(/\bby appointment\b/gi, "po domluvě");
+}
+
+export function localizeProducerText(raw: string, locale: Locale): string {
+  if (!raw || locale !== "cs") return raw;
+  let result = localizeOpeningHours(raw, "cs");
+  result = result.replace(/\(([a-z_]+)\)/gi, (match, tag: string) => {
+    const mapped = OSM_TAG_CS[tag.toLowerCase()];
+    return mapped ? `(${mapped})` : match;
+  });
+  return result;
+}

@@ -17,7 +17,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getServerApiClient } from "@/lib/api";
-import { getCategoryMeta, getCategorySingularLabel } from "@/lib/categories";
+import {
+  getCategoryMeta,
+  getCategorySingularLabel,
+  localizeOpeningHours,
+  localizeProducerText,
+} from "@/lib/categories";
 import { isValidLocale, type Locale, pickLocalized } from "@/lib/i18n";
 import { buildLocalizedMetadata, buildPlaceJsonLd } from "@/lib/seo";
 import { TimeMachineMap } from "@/lib/time-machine-map";
@@ -114,8 +119,14 @@ export default async function PlaceDetailPage({
   if (!place) notFound();
 
   const name = pickLocalized(locale, place.nameCs, place.nameEn);
-  const summary = pickLocalized(locale, place.summaryCs, place.summaryEn);
-  const history = pickLocalized(locale, place.historyCs, place.historyEn);
+  const summary = localizeProducerText(
+    pickLocalized(locale, place.summaryCs, place.summaryEn),
+    locale,
+  );
+  const history = localizeProducerText(
+    pickLocalized(locale, place.historyCs, place.historyEn),
+    locale,
+  );
   const products = locale === "cs" ? place.productsCs : place.productsEn;
   const jsonLd = buildPlaceJsonLd(place, locale);
   const catMeta = getCategoryMeta(place.category, place.kind);
@@ -323,7 +334,7 @@ export default async function PlaceDetailPage({
                   {place.openingHours && (
                     <AppText size="sm">
                       <strong>{locale === "cs" ? "Otevírací doba:" : "Opening hours:"}</strong>{" "}
-                      {place.openingHours}
+                      {localizeOpeningHours(place.openingHours, locale)}
                     </AppText>
                   )}
                   {place.phone && (
@@ -379,7 +390,10 @@ export default async function PlaceDetailPage({
                       </AppAnchor>
                     ) : (
                       <AppText size="sm" fw={600} style={{ textAlign: "right" }}>
-                        {locale === "cs" ? fact.valueCs : fact.valueEn}
+                        {localizeProducerText(
+                          locale === "cs" ? fact.valueCs : fact.valueEn,
+                          locale,
+                        )}
                       </AppText>
                     )}
                   </div>
@@ -578,12 +592,15 @@ export default async function PlaceDetailPage({
                         </Link>
 
                         <AppText size="xs" c="dimmed" mt={4} lineClamp={2}>
-                          {pickLocalized(locale, prod.summaryCs, prod.summaryEn)}
+                          {localizeProducerText(
+                            pickLocalized(locale, prod.summaryCs, prod.summaryEn),
+                            locale,
+                          )}
                         </AppText>
 
                         {prod.openingHours && (
                           <AppText size="xs" c="dimmed" mt={6}>
-                            {prod.openingHours}
+                            {localizeOpeningHours(prod.openingHours, locale)}
                           </AppText>
                         )}
                       </div>

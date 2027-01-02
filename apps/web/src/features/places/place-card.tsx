@@ -1,12 +1,15 @@
 import type { PlaceSummaryDto } from "@poklady/api-client";
 import { AppBadge, AppCard, AppGroup, AppStack, AppText, AppTitle } from "@poklady/ui";
 import Link from "next/link";
-import { getCategoryMeta } from "@/lib/categories";
+import { getCategoryMeta, localizeProducerText } from "@/lib/categories";
 import { type Locale, pickLocalized } from "@/lib/i18n";
 
 export function PlaceCard({ place, locale }: { place: PlaceSummaryDto; locale: Locale }) {
   const name = pickLocalized(locale, place.nameCs, place.nameEn);
-  const summary = pickLocalized(locale, place.summaryCs, place.summaryEn);
+  const summary = localizeProducerText(
+    pickLocalized(locale, place.summaryCs, place.summaryEn),
+    locale,
+  );
   const slug = pickLocalized(locale, place.slugCs, place.slugEn);
   const catMeta = getCategoryMeta(place.category, place.kind);
 
