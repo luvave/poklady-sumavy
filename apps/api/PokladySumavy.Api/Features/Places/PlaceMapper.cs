@@ -139,7 +139,8 @@ public static class PlaceMapper
         WeatherForecastDto? weather,
         string? historyCsOverride = null,
         string? historyEnOverride = null,
-        string? imageUrlOverride = null) =>
+        string? imageUrlOverride = null,
+        string? imageSourceUrlOverride = null) =>
         new(
             Id: place.Id,
             SlugCs: place.SlugCs,
@@ -183,7 +184,9 @@ public static class PlaceMapper
                 !string.IsNullOrWhiteSpace(place.ImageUrl) ? place.ImageUrl : (imageUrlOverride ?? string.Empty),
                 place.ImageAuthor,
                 place.ImageLicense,
-                place.ImageSourceUrl),
+                !string.IsNullOrWhiteSpace(place.ImageSourceUrl)
+                    ? place.ImageSourceUrl
+                    : (imageSourceUrlOverride ?? string.Empty)),
             NearbyProducers: nearbyProducers,
             SemanticRelations: semanticRelations,
             SemanticFacts: semanticFacts,

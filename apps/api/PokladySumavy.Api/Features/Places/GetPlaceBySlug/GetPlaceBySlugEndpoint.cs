@@ -164,6 +164,11 @@ public sealed class GetPlaceBySlugEndpoint : IEndpoint
             var wikiCs = wikiCsTask.Result;
             var wikiEn = wikiEnTask.Result;
             var fallbackImage = wikiCs?.ThumbnailUrl ?? wikiEn?.ThumbnailUrl;
+            var fallbackImageSource = wikiCs?.ThumbnailUrl is not null
+                ? place.WikipediaCsUrl
+                : wikiEn?.ThumbnailUrl is not null
+                    ? place.WikipediaEnUrl
+                    : null;
             var semanticFacts = BuildSemanticFacts(place);
 
             return Results.Ok(PlaceMapper.ToDetail(
@@ -174,7 +179,8 @@ public sealed class GetPlaceBySlugEndpoint : IEndpoint
                 weatherTask.Result,
                 wikiCs?.Extract,
                 wikiEn?.Extract,
-                fallbackImage));
+                fallbackImage,
+                fallbackImageSource));
         })
         .WithName("GetPlaceBySlug")
         .WithTags("Places")
@@ -218,7 +224,12 @@ public sealed class GetPlaceBySlugEndpoint : IEndpoint
 
         if (!string.IsNullOrWhiteSpace(place.HistoricalEra))
         {
-            facts.Add(new SemanticFactDto("Historické období", "Historical era", place.HistoricalEra, place.HistoricalEra));
+            var eraEn = place.HistoricalEra
+                .Replace("Zanikla ", "Dissolved ", StringComparison.OrdinalIgnoreCase)
+                .Replace("Založeno ", "Founded ", StringComparison.OrdinalIgnoreCase)
+                .Replace("století", "century", StringComparison.OrdinalIgnoreCase)
+                .Replace("Počátek ", "Early ", StringComparison.OrdinalIgnoreCase);
+            facts.Add(new SemanticFactDto("Historické období", "Historical era", place.HistoricalEra, eraEn));
         }
 
         if (place.ElevationM.HasValue)
