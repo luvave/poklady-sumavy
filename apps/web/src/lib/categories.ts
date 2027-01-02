@@ -185,8 +185,9 @@ export function normalizeCategoryId(rawCategory: string, kind?: string): AtlasCa
   if (c === "lakes" || c === "glacial_lake") return "lakes";
   if (c === "viewpoints") return "viewpoints";
   if (c === "farms" || c === "local_farm") return "farms";
-  if (c === "bakeries") return "bakeries";
-  if (c === "crafts" || c === "glassmaking" || c === "breweries") return "crafts";
+  if (c === "bakeries" || c === "bakery") return "bakeries";
+  if (c === "crafts" || c === "glassmaking" || c === "breweries" || c === "brewery")
+    return "crafts";
   if (kind === "craft") return "crafts";
   if (kind === "farm") return "farms";
   return "monuments";
