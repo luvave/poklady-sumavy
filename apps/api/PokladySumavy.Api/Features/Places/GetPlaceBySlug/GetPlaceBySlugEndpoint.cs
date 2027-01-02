@@ -227,6 +227,7 @@ public sealed class GetPlaceBySlugEndpoint : IEndpoint
             var eraEn = place.HistoricalEra
                 .Replace("Zanikla ", "Dissolved ", StringComparison.OrdinalIgnoreCase)
                 .Replace("Založeno ", "Founded ", StringComparison.OrdinalIgnoreCase)
+                .Replace("od ", "since ", StringComparison.OrdinalIgnoreCase)
                 .Replace("století", "century", StringComparison.OrdinalIgnoreCase)
                 .Replace("Počátek ", "Early ", StringComparison.OrdinalIgnoreCase);
             facts.Add(new SemanticFactDto("Historické období", "Historical era", place.HistoricalEra, eraEn));

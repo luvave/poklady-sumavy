@@ -233,7 +233,14 @@ export default async function PlaceDetailPage({
                 <AppText size="xs" c="dimmed" mt={8} px={4}>
                   {isCuratedCredit(place.media.author) ? (
                     <>
-                      {locale === "cs" ? "Foto:" : "Photo:"} {place.media.author} —{" "}
+                      {locale === "cs" ? "Foto:" : "Photo:"}{" "}
+                      {locale === "cs"
+                        ? place.media.author.replace(
+                            /Wikimedia Commons contributors/gi,
+                            "přispěvatelé Wikimedia Commons",
+                          )
+                        : place.media.author}{" "}
+                      —{" "}
                       <AppAnchor
                         href={place.media.sourceUrl}
                         target="_blank"
@@ -453,7 +460,37 @@ export default async function PlaceDetailPage({
           </AppStack>
         </div>
 
-        {/* 3. SEMANTIC RELATIONS — WITH CLEAR EXPLANATION OF WHY EACH ENTITY IS RELATED */}
+        {/* 3. EMBEDDED 8-ERA HISTORICAL TIME MACHINE (IMMEDIATELY BELOW STORY, PHOTOS & FACTS) */}
+        <section>
+          <AppDivider mb="lg" />
+          <AppGroup justify="space-between" align="flex-end" mb="sm" wrap="wrap">
+            <div>
+              <AppTitle order={2} fz={24}>
+                {locale === "cs"
+                  ? "Stroj času: Historické mapy (1836–2026)"
+                  : "Time Machine: Historical Maps (1836–2026)"}
+              </AppTitle>
+              <AppText size="sm" c="dimmed">
+                {locale === "cs"
+                  ? "Porovnej II. a III. vojenské mapování, letecké snímky z 50. let, Lidar reliéf a dnešní podobu krajiny."
+                  : "Compare 19th-century imperial surveys, 1950s aerials, Lidar terrain relief, and today's landscape."}
+              </AppText>
+            </div>
+          </AppGroup>
+
+          <TimeMachineMap
+            latitude={place.latitude}
+            longitude={place.longitude}
+            placeName={name}
+            locale={locale}
+            defaultLeftEra={isVanished ? "ortofoto-1950" : "military-2"}
+            defaultRightEra="vector-now"
+            zoom={14.5}
+            height={460}
+          />
+        </section>
+
+        {/* 4. SEMANTIC RELATIONS — WITH CLEAR EXPLANATION OF WHY EACH ENTITY IS RELATED */}
         {place.semanticRelations.length > 0 && (
           <section>
             <AppDivider mb="lg" />
@@ -521,36 +558,6 @@ export default async function PlaceDetailPage({
             </AppSimpleGrid>
           </section>
         )}
-
-        {/* 4. EMBEDDED 8-ERA HISTORICAL TIME MACHINE (CLEANLY BELOW STORY, FACTS & RELATIONS) */}
-        <section>
-          <AppDivider mb="lg" />
-          <AppGroup justify="space-between" align="flex-end" mb="sm" wrap="wrap">
-            <div>
-              <AppTitle order={2} fz={24}>
-                {locale === "cs"
-                  ? "Stroj času: Historické mapy (1836–2026)"
-                  : "Time Machine: Historical Maps (1836–2026)"}
-              </AppTitle>
-              <AppText size="sm" c="dimmed">
-                {locale === "cs"
-                  ? "Porovnej II. a III. vojenské mapování, letecké snímky z 50. let, Lidar reliéf a dnešní podobu krajiny."
-                  : "Compare 19th-century imperial surveys, 1950s aerials, Lidar terrain relief, and today's landscape."}
-              </AppText>
-            </div>
-          </AppGroup>
-
-          <TimeMachineMap
-            latitude={place.latitude}
-            longitude={place.longitude}
-            placeName={name}
-            locale={locale}
-            defaultLeftEra={isVanished ? "ortofoto-1950" : "military-2"}
-            defaultRightEra="vector-now"
-            zoom={14.5}
-            height={460}
-          />
-        </section>
 
         {/* 5. NEARBY LOCAL PRODUCERS */}
         {place.nearbyProducers.length > 0 && (

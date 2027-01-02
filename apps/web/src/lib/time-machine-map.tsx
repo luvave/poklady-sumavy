@@ -3,7 +3,13 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import * as maplibregl from "maplibre-gl";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { buildRasterStyle, getMapEra, MAP_ERAS, type MapEraId } from "@/lib/map-layers";
+import {
+  buildRasterStyle,
+  getEraYearLabel,
+  getMapEra,
+  MAP_ERAS,
+  type MapEraId,
+} from "@/lib/map-layers";
 
 export interface TimeMachineMapProps {
   latitude: number;
@@ -202,7 +208,7 @@ export function TimeMachineMap({
           >
             {MAP_ERAS.map((era) => (
               <option key={era.id} value={era.id}>
-                {era.yearLabel} — {locale === "cs" ? era.nameCs : era.nameEn}
+                {getEraYearLabel(era, locale)} — {locale === "cs" ? era.nameCs : era.nameEn}
               </option>
             ))}
           </select>
@@ -240,7 +246,7 @@ export function TimeMachineMap({
           >
             {MAP_ERAS.map((era) => (
               <option key={era.id} value={era.id}>
-                {era.yearLabel} — {locale === "cs" ? era.nameCs : era.nameEn}
+                {getEraYearLabel(era, locale)} — {locale === "cs" ? era.nameCs : era.nameEn}
               </option>
             ))}
           </select>
@@ -294,7 +300,7 @@ export function TimeMachineMap({
             pointerEvents: "none",
           }}
         >
-          {leftEra.yearLabel} · {locale === "cs" ? leftEra.nameCs : leftEra.nameEn}
+          {getEraYearLabel(leftEra, locale)} · {locale === "cs" ? leftEra.nameCs : leftEra.nameEn}
         </div>
 
         <div
@@ -313,7 +319,8 @@ export function TimeMachineMap({
             pointerEvents: "none",
           }}
         >
-          {rightEra.yearLabel} · {locale === "cs" ? rightEra.nameCs : rightEra.nameEn}
+          {getEraYearLabel(rightEra, locale)} ·{" "}
+          {locale === "cs" ? rightEra.nameCs : rightEra.nameEn}
         </div>
 
         {/* Draggable Split Handle */}

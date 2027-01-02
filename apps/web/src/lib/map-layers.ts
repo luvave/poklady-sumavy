@@ -11,6 +11,7 @@ export type MapEraId =
 export interface MapEraDefinition {
   id: MapEraId;
   yearLabel: string;
+  yearLabelEn: string;
   nameCs: string;
   nameEn: string;
   descriptionCs: string;
@@ -25,6 +26,7 @@ export const MAP_ERAS: readonly MapEraDefinition[] = [
   {
     id: "military-2",
     yearLabel: "1836–1852",
+    yearLabelEn: "1836–1852",
     nameCs: "II. vojenské mapování",
     nameEn: "2nd Military Survey (1836–1852)",
     descriptionCs: "Ručně kreslené císařské mapy Habsburské monarchie",
@@ -36,6 +38,7 @@ export const MAP_ERAS: readonly MapEraDefinition[] = [
   {
     id: "military-3",
     yearLabel: "1877–1880",
+    yearLabelEn: "1877–1880",
     nameCs: "III. vojenské mapování",
     nameEn: "3rd Military Survey (1877–1880)",
     descriptionCs: "Podrobné topografické mapy konce 19. století",
@@ -46,7 +49,8 @@ export const MAP_ERAS: readonly MapEraDefinition[] = [
   },
   {
     id: "ortofoto-1950",
-    yearLabel: "1950s",
+    yearLabel: "50. léta",
+    yearLabelEn: "1950s",
     nameCs: "Historické ortofoto (50. léta)",
     nameEn: "1950s Historical Aerial",
     descriptionCs: "Černobílé letecké snímky před demolicí pohraničních obcí",
@@ -58,6 +62,7 @@ export const MAP_ERAS: readonly MapEraDefinition[] = [
   {
     id: "ortofoto-2003",
     yearLabel: "2003",
+    yearLabelEn: "2003",
     nameCs: "Archivní ortofoto 2003",
     nameEn: "2003 Archive Aerial",
     descriptionCs: "Letecké snímkování ČÚZK ze začátku 21. století",
@@ -69,6 +74,7 @@ export const MAP_ERAS: readonly MapEraDefinition[] = [
   {
     id: "lidar-dmr5g",
     yearLabel: "Lidar",
+    yearLabelEn: "Lidar",
     nameCs: "Lidar reliéf (DMR 5G)",
     nameEn: "Lidar Terrain Relief (DMR 5G)",
     descriptionCs: "Laserový sken terénu — odhaluje základy zaniklých domů pod lesem",
@@ -80,6 +86,7 @@ export const MAP_ERAS: readonly MapEraDefinition[] = [
   {
     id: "ortofoto-now",
     yearLabel: "Dnes (Satelit)",
+    yearLabelEn: "Today (Aerial)",
     nameCs: "Současné ortofoto ČR",
     nameEn: "Today's Aerial (ČÚZK)",
     descriptionCs: "Aktuální detailní letecké snímky České republiky",
@@ -91,6 +98,7 @@ export const MAP_ERAS: readonly MapEraDefinition[] = [
   {
     id: "ztm-now",
     yearLabel: "Dnes (Topo)",
+    yearLabelEn: "Today (Topo)",
     nameCs: "Topografická mapa ČÚZK",
     nameEn: "ČÚZK Topographic Map",
     descriptionCs: "Oficiální základní topografická mapa ČR",
@@ -102,6 +110,7 @@ export const MAP_ERAS: readonly MapEraDefinition[] = [
   {
     id: "vector-now",
     yearLabel: "Vektor",
+    yearLabelEn: "Vector",
     nameCs: "Moderní vektorová mapa",
     nameEn: "Modern Vector Map",
     descriptionCs: "Rychlá vektorová mapa OpenFreeMap / OpenStreetMap",
@@ -117,6 +126,10 @@ export function getMapEra(id: MapEraId): MapEraDefinition {
   const found = MAP_ERAS.find((e) => e.id === id);
   if (found) return found;
   return MAP_ERAS[0] as MapEraDefinition;
+}
+
+export function getEraYearLabel(era: MapEraDefinition, locale: "cs" | "en"): string {
+  return locale === "cs" ? era.yearLabel : era.yearLabelEn;
 }
 
 export function buildRasterStyle(era: MapEraDefinition) {

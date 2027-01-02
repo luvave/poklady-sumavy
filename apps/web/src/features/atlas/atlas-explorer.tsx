@@ -19,7 +19,7 @@ import {
   normalizeCategoryId,
 } from "@/lib/categories";
 import type { Locale } from "@/lib/i18n";
-import { MAP_ERAS, type MapEraId } from "@/lib/map-layers";
+import { getEraYearLabel, MAP_ERAS, type MapEraId } from "@/lib/map-layers";
 
 interface AtlasExplorerProps {
   locale: Locale;
@@ -283,7 +283,7 @@ export function AtlasExplorer({ locale, initialGeoJson }: AtlasExplorerProps) {
               >
                 {MAP_ERAS.map((era) => (
                   <option key={era.id} value={era.id}>
-                    {era.yearLabel} — {locale === "cs" ? era.nameCs : era.nameEn}
+                    {getEraYearLabel(era, locale)} — {locale === "cs" ? era.nameCs : era.nameEn}
                   </option>
                 ))}
               </select>
